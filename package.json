@@ -13,5 +13,8 @@
     "@electric-sql/pglite": "0.3.14",
     "esbuild": "0.25.12"
   },
-  "packageManager": "pnpm@11.25.0"
+  "packageManager": "pnpm@11.25.0",
+  "dependencies": {
+    "pdf-lib": "1.17.1"
+  }
 }
