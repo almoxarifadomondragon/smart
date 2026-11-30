@@ -40,7 +40,20 @@ export async function getMembership(userId) {
  if(!rows?.length)throw new Error('Usuário não autorizado no almoxarifado. Solicite acesso ao administrador.');
  return rows[0];
 }
-export const getManagers=()=>request('/rest/v1/project_managers?select=*&order=project_code');
+// Keyset iteration continues even when the server caps a page below our requested limit.
+// The complete list remains shared with recipient review; UI filtering never changes it.
+export async function getManagers(){
+ const rows=[];let cursor=null;
+ for(;;){
+  const page=await request('/rest/v1/project_managers?select=*&order=id.asc&limit=200'+(cursor?'&id=gt.'+encodeURIComponent(cursor):''));
+  if(!Array.isArray(page))throw new Error('Resposta inválida ao carregar gestores.');
+  if(!page.length)break;
+  const next=page.at(-1).id;
+  if(!next||(cursor&&next<=cursor))throw new Error('Não foi possível recuperar todos os gestores. Tente novamente.');
+  rows.push(...page);cursor=next;
+ }
+ return rows.sort((a,b)=>String(a.project_code).localeCompare(String(b.project_code))||String(a.id).localeCompare(String(b.id)));
+}
 export const saveManager=m=>request('/rest/v1/rpc/save_project_manager_named','POST',{p_id:m.id||null,p_project:m.project_code,p_email:m.email,p_active:m.active,p_name:m.responsible_name||''});
 export const previewRecipients=(id,additional,reason,material_eletrico=false)=>request('/rest/v1/rpc/preview_recipients','POST',{p_id:id,p_additional:additional,p_exception_reason:reason||null,p_material_eletrico:material_eletrico});
 export const manageUsers=body=>request('/functions/v1/manage-users','POST',body);
