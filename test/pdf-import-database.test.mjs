@@ -60,7 +60,9 @@ test('PostgreSQL: transação, saldo entre lotes, idempotência, RLS, início e 
   assert.equal((await db.query('select count(*)::int n from public.picking_documents')).rows[0].n,1);
   const second=await rpc('confirm_pdf_import',[batch2,JSON.stringify([selection(file2,25)])],['uuid','jsonb']);
   const started=await rpc('start_pdf_picking',[first[0].id],['uuid']);assert.equal(started.import_state,'active');
+  const pendingBefore=(await db.query('select to_jsonb(d) value from public.picking_documents d where id=$1',[second[0].id])).rows[0].value;
   await assert.rejects(rpc('start_pdf_picking',[second[0].id],['uuid']),/Conclua/);
+  assert.deepEqual((await db.query('select to_jsonb(d) value from public.picking_documents d where id=$1',[second[0].id])).rows[0].value,pendingBefore);
   doc=await rpc('save_picking_versioned',[started.id,started.project,started.station,JSON.stringify(started.boxes),JSON.stringify(started.items),started.revision],['uuid','text','text','jsonb','jsonb','bigint']);
   assert.equal(doc.items[0].source_order,'VH1');
   await assert.rejects(rpc('save_picking_versioned',[doc.id,doc.project,doc.station,JSON.stringify(doc.boxes),JSON.stringify([{...doc.items[0],qty:61}]),doc.revision],['uuid','text','text','jsonb','jsonb','bigint']),/reservados/);
@@ -93,6 +95,21 @@ test('PostgreSQL: transação, saldo entre lotes, idempotência, RLS, início e 
   const recipients=await rpc('preview_recipients',[doc.id,'[]',null],['uuid','jsonb','text']);
   const manifest=await rpc('finalize_picking',[doc.id,'[]',null,recipients.fingerprint],['uuid','jsonb','text','text']);
   assert.equal(manifest.status,'confirmed');assert.equal(manifest.items[0].invoice_number,'NF-123');assert.equal(manifest.items[0].code,'BPZ0000001');
+  await t.test('após concluir ativa, iniciar PDF preserva materiais, aceita BMA/BPZ e confirma; leitor bloqueado e administrador pode assumir',async()=>{
+   const retryBatch=randomUUID(),retryFile=await stage(retryBatch,[{...row,ordered:110}]);
+   const retry=await rpc('confirm_pdf_import',[retryBatch,JSON.stringify([selection(retryFile,10)])],['uuid','jsonb']);
+   const pending=(await db.query('select * from public.picking_documents where id=$1',[retry[0].id])).rows[0];
+   await actor(reader);await assert.rejects(rpc('start_pdf_picking',[pending.id],['uuid']),/operadores/);
+   await actor(operator);let active=await rpc('start_pdf_picking',[pending.id],['uuid']);assert.equal(active.import_state,'active');assert.deepEqual(active.items,pending.items);assert.deepEqual(active.boxes,pending.boxes);
+   const added=['BMA0000002','BPZ0000003'].map(code=>({id:randomUUID(),code,source:'QR',qty:1,project:active.project,station:active.station,box:active.boxes[0].id}));
+   active=await rpc('save_picking_versioned',[active.id,active.project,active.station,JSON.stringify(active.boxes),JSON.stringify([...active.items,...added]),active.revision],['uuid','text','text','jsonb','jsonb','bigint']);
+   assert.deepEqual(active.items[0],pending.items[0]);assert.equal(active.items.length,3);
+   const approved=await rpc('preview_recipients',[active.id,'[]',null],['uuid','jsonb','text']);
+   const confirmed=await rpc('finalize_picking',[active.id,'[]',null,approved.fingerprint],['uuid','jsonb','text','text']);assert.equal(confirmed.status,'confirmed');assert.deepEqual(confirmed.items,active.items);
+   const assumeBatch=randomUUID(),assumeFile=await stage(assumeBatch,[{...row,ordered:110}]);const assumed=await rpc('confirm_pdf_import',[assumeBatch,JSON.stringify([selection(assumeFile,5)])],['uuid','jsonb']);
+   await actor(admin);const taken=await rpc('start_pdf_picking',[assumed[0].id],['uuid']);assert.equal(taken.owner_id,admin);assert.equal(taken.import_state,'active');
+   await actor(operator);await assert.rejects(rpc('save_picking_versioned',[taken.id,taken.project,taken.station,JSON.stringify(taken.boxes),JSON.stringify(taken.items),taken.revision],['uuid','text','text','jsonb','jsonb','bigint']),/outro usuário/);
+  });
   const review=await rpc('preview_box_delivery',[physical.id,null],['uuid','text']);
   const closed=await rpc('close_physical_box',[physical.id,review.fingerprint,null,'Entrega em teste isolado'],['uuid','text','text','text']);
   assert.equal(closed.status,'closed');assert.equal(closed.delivery.snapshot.items[0].code,'BPZ0000001');
