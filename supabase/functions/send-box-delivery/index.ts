@@ -70,8 +70,8 @@ Deno.serve(async req => {
   const {box,documents,items,total_units} = snapshot;
   const documentsTable = table(['Romaneio','Responsável','Confirmação','Registros BMA/BPZ','Unidades'],
    documents.map((doc: any) => [manifest(doc.number),doc.responsible,date(doc.confirmed_at),doc.item_count,number(doc.total_units)]));
-  const itemsTable = table(['Código BMA/BPZ','Qtd.','Nota Fiscal','Pedido','Item do pedido','Romaneio','Leitura','Almoxarife'],
-   items.map((item: any) => [item.code,number(item.qty),item.invoice_number||'—',item.purchase_order||'—',
+  const itemsTable = table(['Código BMA/BPZ','Fornecedor','Ref. fabricação / BP','Qtd.','Nota Fiscal','Pedido','Item do pedido','Romaneio','Leitura','Almoxarife'],
+   items.map((item: any) => [item.code,item.supplier_name||'Não informado',item.manufacturer_reference||item.drawing_code||'Não informado',number(item.qty),item.invoice_number||'—',item.purchase_order||'—',
     item.purchase_order_item||'—',manifest(item.document_number),date(item.scanned_at),item.operator]));
   const link = origin + '/smart/#caixa_fisica=' + encodeURIComponent(id);
   const copyNotice = claim.is_copy ? '<p>Este e-mail é uma nova cópia do comprovante de entrega registrado anteriormente.</p>' : '';
