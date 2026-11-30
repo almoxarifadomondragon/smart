@@ -24,9 +24,9 @@ export const saveDocument = doc => request('/rest/v1/rpc/save_picking_versioned'
 export const listPhysicalBoxes = (project,station,search='') => request('/rest/v1/rpc/list_physical_boxes','POST',{p_project:project,p_station:station,p_search:search});
 export const createPhysicalBox = (documentId,id,name) => request('/rest/v1/rpc/create_physical_box','POST',{p_document:documentId,p_id:id,p_name:name});
 export const getPhysicalBox = id => request('/rest/v1/rpc/get_physical_box','POST',{p_id:id});
-export const previewBoxDelivery = (id,reason) => request('/rest/v1/rpc/preview_box_delivery','POST',{p_id:id,p_reason:reason});
+export const previewBoxDelivery = (id,reason,options) => request('/rest/v1/rpc/preview_box_delivery','POST',{p_id:id,p_reason:reason,...(options?{p_options:options}:{})});
 export const getBoxDelivery = id => request('/rest/v1/rpc/get_box_delivery','POST',{p_id:id});
-export const closePhysicalBox = (id,review,reason,observations) => request('/rest/v1/rpc/close_physical_box','POST',{p_id:id,p_expected:review.fingerprint,p_reason:reason,p_observations:observations});
+export const closePhysicalBox = (id,review,reason,observations,options) => request('/rest/v1/rpc/close_physical_box','POST',{p_id:id,p_expected:review.fingerprint,p_reason:reason,p_observations:observations,...(options?{p_options:options}:{})});
 export const sendBoxDelivery = (id,resend) => request('/functions/v1/send-box-delivery','POST',{id,...resend});
 export const reconcileBoxDelivery = (id,sent,note) => request('/rest/v1/rpc/reconcile_box_delivery_email','POST',{p_id:id,p_sent:sent,p_note:note});
 export const finalizeDocument = (id,approval) => request('/rest/v1/rpc/finalize_picking','POST',{p_id:id,p_additional:approval.additional,p_exception_reason:approval.reason,p_expected:approval.fingerprint,p_material_eletrico:approval.material_eletrico===true});

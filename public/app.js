@@ -1,3 +1,5 @@
+import {emptyBoxChoices,boxRecipientControls,bindBoxRecipientControls,demoBoxRecipients} from './box-delivery-recipients.js';
+const boxDeliveryDrafts=new Map();
 import {applySupplier,supplierValue,supplierSuggestions,supplierSummary,supplierLabel,isSat} from './item-metadata.js';
 import {mountPdfImports} from './pdf-import-view.js';
 import {boxLink,boxRoute,boxDetails,physicalBoxRoute,physicalBoxLink} from './labels.js';
@@ -295,7 +297,10 @@ async function physicalAction(action,id){
   closeModal();render();toast(box?'Vínculo com '+box.code+' salvo.':'Caixa física desvinculada.');
  }
 }
-async function reviewBoxDelivery(id,reason=null,notes=''){
+async function reviewBoxDelivery(id,reason=null,notes){
+ const draftKey=(user?.id||'demo')+'|'+id;
+ const draft=boxDeliveryDrafts.get(draftKey)||{choices:emptyBoxChoices(),notes:''};
+ notes=notes??draft.notes;boxDeliveryDrafts.set(draftKey,draft);
  let review;
  if(demo){
   const snapshot=await getPhysicalContents(id);
@@ -309,7 +314,7 @@ async function reviewBoxDelivery(id,reason=null,notes=''){
   }
   review={snapshot,closed_by_name:name()};
  }else{
-  try{review=await api.previewBoxDelivery(id,reason);}
+  try{review=await api.previewBoxDelivery(id,reason,emptyBoxChoices());}
   catch(error){
    if(error.code!=='P4221'||!isAdmin())throw error;
    showModal('<h2>Projeto sem gestor ativo</h2><p>Registre uma justificativa para conferir a entrega sem o gestor.</p>'+
@@ -328,28 +333,38 @@ async function reviewBoxDelivery(id,reason=null,notes=''){
   '<p>Confirme que os materiais relacionados estão na caixa física e que ela será entregue à Produção. Após o fechamento, a caixa não poderá receber novas separações.</p>'+
   '<p>Responsável: <strong>'+esc(closed_by_name)+'</strong>. O servidor registra a data e a hora na confirmação.</p>'+
   physicalContentsView({...snapshot,box:{...snapshot.box,status:physicalView.box.status}},{compact:true,receipt:true})+
-  (recipient_snapshot?'<h3>Destinatários</h3><ul>'+recipient_snapshot.roles.map(r=>'<li>'+esc(r.role)+' · '+esc(r.email)+'</li>').join('')+'</ul>'+
+  (recipient_snapshot?'<h3>Destinatários obrigatórios</h3><ul>'+recipient_snapshot.roles.map(r=>'<li>'+esc(r.role)+' · '+esc(r.email)+'</li>').join('')+'</ul>'+
    (reason?'<p>Exceção administrativa: '+esc(reason)+'</p>':''):'<p>Demonstração local.</p>')+
-  '<form id="delivery-confirm"><label class="field">Observações da entrega (opcional)<textarea rows="4" maxlength="2000" placeholder="Informe orientações, pendências ou informações relevantes sobre a entrega desta caixa."></textarea></label><div class="dialog-actions"><button type="button" data-action="close">Cancelar</button>'+
-  '<button class="primary">Confirmar fechamento e entrega</button></div></form>');
- $('#delivery-confirm textarea').value=notes;
+  '<form id="delivery-confirm">'+boxRecipientControls(draft.choices)+'<label class="field">Observações da entrega (opcional)<textarea rows="4" maxlength="2000" placeholder="Informe orientações, pendências ou informações relevantes sobre a entrega desta caixa."></textarea></label><div class="dialog-actions"><button type="button" data-action="close">Cancelar</button>'+
+  '<button class="primary" data-delivery-confirm disabled>Confirmar fechamento e entrega</button></div></form>');
+ $('#delivery-confirm textarea[maxlength="2000"]').value=notes;
+ $('#delivery-confirm textarea[maxlength="2000"]').oninput=e=>{draft.notes=e.target.value;};
+ const approvedRecipients=bindBoxRecipientControls($('#delivery-confirm'),{choices:draft.choices,
+  load:async choices=>{
+   const next=demo?{...review,...demoBoxRecipients(snapshot.box.project,recipients,managers,choices)}:await api.previewBoxDelivery(id,reason,choices);
+   if(JSON.stringify(next.snapshot)!==JSON.stringify(snapshot))throw new Error('Os materiais da caixa mudaram. Feche esta revisão e confira a caixa novamente.');
+   return next;
+  },
+  onChange:choices=>{draft.choices=choices;}});
  $('#delivery-confirm').onsubmit=e=>{
   e.preventDefault();
-  const observations=e.target.querySelector('textarea').value;
+  const observations=e.target.querySelector('textarea[maxlength="2000"]').value;
+  const approval=approvedRecipients();if(!approval){toast('Confira os destinatários antes de confirmar.');return;}
   transaction(async()=>{
    let created=false;
    try{
     if(demo){
      const target=demoPhysicalBoxes.find(box=>box.id===id);
      target.status='closed';target.updated_at=new Date().toISOString();
-     target.delivery={snapshot,closed_by_name,closed_at:target.updated_at,observations};
+     target.delivery={snapshot,closed_by_name,closed_at:target.updated_at,observations,recipient_snapshot:approval.result.recipient_snapshot};
      store();
-    }else ({created}=await api.closePhysicalBox(id,review,reason,observations));
+    }else ({created}=await api.closePhysicalBox(id,approval.result,reason,observations,approval.choices));
    }catch(error){
     if(error.code==='P4091'){closeModal();await reviewBoxDelivery(id,reason,observations);}
     throw error;
    }
    closeModal();
+   boxDeliveryDrafts.delete(draftKey);
    if(created)await notifyBoxDelivery(id);
    else await openPhysical(id);
   });

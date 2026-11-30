@@ -141,3 +141,8 @@ input.zero-quantity { border:2px solid #c9232b; }
 .manager-pagination{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-top:18px}
 .manager-pagination .field{margin:0;width:150px}.manager-page-buttons{display:flex;flex-wrap:wrap;gap:6px}.manager-page-buttons button{min-height:44px}
 @media(max-width:700px){.manager-indicators{gap:6px}.manager-indicators>div{padding:10px}.manager-indicators strong{font-size:22px}.manager-filters .field{flex-basis:42%}.manager-filters .manager-query{flex-basis:100%}.manager-table thead{display:none}.manager-table,.manager-table tbody{display:block}.manager-table tr{display:block;border:1px solid #e4e7ed;border-radius:12px;margin-bottom:12px;padding:10px}.manager-table td{display:grid;grid-template-columns:125px minmax(0,1fr);gap:10px;padding:7px;border:0;width:auto}.manager-table td::before{content:attr(data-label);font-size:12px;color:#697386}.manager-table td:first-child{display:block}.manager-table td:first-child::before{display:none}.manager-table td .badge{justify-self:start}.manager-table td button{justify-self:start}.manager-page-buttons{display:grid;grid-template-columns:1fr 1fr;width:100%}.manager-pagination{align-items:stretch}.manager-pagination .field{width:100%}}
+.box-recipient-review{min-width:0;max-width:100%;border-top:1px solid var(--line,#ddd);padding-top:16px;margin-top:16px}
+.box-recipient-review li,.box-recipient-review p{overflow-wrap:anywhere}
+.box-recipient-check{display:flex;align-items:center;gap:10px;min-height:44px;margin:8px 0}
+.box-recipient-check input{width:20px;height:20px;flex:0 0 20px}
+.box-recipient-review input:not([type=checkbox]),.box-recipient-review textarea{box-sizing:border-box;width:100%;max-width:100%}
