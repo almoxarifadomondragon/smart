@@ -63,3 +63,11 @@ Especificação integral: `V3_SPEC.md`. Artefatos privados de homologação fica
 ## Operação seguinte
 
 Validar na rotina o primeiro pedido com revisão das divergências e destinatários reais. Conferir anexo/recebimento após o primeiro envio autorizado; em status incerto verificar Enviados e reconciliar antes de repetir. Não repetir a migração já instalada. Não importar os PDFs de homologação em produção apenas para testar.
+
+## Publicação verificada
+
+Interface publicada pelo commit `94dc088fad5fb2106964792aa6e016018d3c6a23`, workflow [Pages #22](https://github.com/almoxarifadomondragon/smart/actions/runs/46427250365) concluído com sucesso. Conjunto de código/especificação/testes/documentação publicado até `656ea5666eefdf1042d06f631681121c541e4d54`: 29 arquivos comparados ao remoto sem diferenças de conteúdo (normalizando somente CRLF). Todos os 15 arquivos públicos alterados responderam HTTP 200 e coincidiram com os arquivos testados.
+
+As funções `import-pdf-order`, `send-manifest` e `send-box-delivery` tiveram implantação confirmada no painel oficial, sem indicador de edição pendente, e Overview com implantação recente. JWT e segredos existentes não foram alterados. O painel público abriu normalmente na tela de autenticação após a publicação.
+
+Teste remoto adicional pelo painel oficial: chamadas vazias sem sessão de operador retornaram 401 nas três funções (import-pdf-order: Sessão inválida; send-manifest/send-box-delivery: Login necessário). Isso confirmou a inicialização das versões implantadas e a rejeição antes de acessar documentos ou enviar mensagens. A tentativa direta pelo terminal encontrou falha de DNS local; a verificação remota foi concluída pelo recurso Test do painel, sem inserir credenciais nem IDs de dados reais.
