@@ -1,17 +1,19 @@
+import {createManifestPdf} from '../public/manifest-pdf.js';
+import {supplierSummary,supplierLabel} from '../public/item-metadata.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {stripTypeScriptTypes} from 'node:module';
 
-const source=stripTypeScriptTypes(fs.readFileSync(new URL('../supabase/functions/send-manifest/index.ts',import.meta.url),'utf8').replace(/^import nodemailer.*\r?\n/,''));
+const source=stripTypeScriptTypes(fs.readFileSync(new URL('../supabase/functions/send-manifest/index.ts',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,''));
 const id='12345678-1234-1234-1234-123456789abc';
 async function run(body,options={}) {
  let handler,config,mail,patch,verified=false;
  const env={SUPABASE_URL:'https://test.invalid',SUPABASE_SERVICE_ROLE_KEY:'test',GMAIL_USER:'sender@gmail.com',GMAIL_APP_PASSWORD:'test password',...options.env};
  const doc={id,owner_id:'user',status:'confirmed',email_status:'pending',number:147,project:'<Projeto>',station:'1',responsible:'Teste',confirmed_at:new Date().toISOString(),items:[],boxes:[],email_recipients:['recipient@example.com','recipient@example.com','recipient@example.com'],...options.doc};
  const transport={verify:async()=>{verified=true;if(options.smtpError)throw options.smtpError;},sendMail:async m=>{mail=m;if(options.smtpError)throw options.smtpError;return {messageId:m.messageId,rejected:options.rejected||[]};},close(){}};
- vm.runInNewContext(source,{Deno:{env:{get:k=>env[k]},serve:f=>handler=f},nodemailer:{createTransport:c=>{config=c;return transport;}},Response,fetch:async(url,init)=>{
+ vm.runInNewContext(source,{createManifestPdf:options.pdfError?async()=>{throw Error('pdf test');}:createManifestPdf,supplierSummary,supplierLabel,Buffer,Deno:{env:{get:k=>env[k]},serve:f=>handler=f},nodemailer:{createTransport:c=>{config=c;return transport;}},Response,fetch:async(url,init)=>{
   if(url.includes('/auth/'))return Response.json({id:'user'});
   if(url.includes('app_members'))return Response.json([{role:options.role||'admin'}]);
   if(url.includes('/rpc/claim_manifest_email'))return Response.json(options.blocked?{blocked:true,message:'Envio em andamento'}:{token:'claim-token',document:doc});
@@ -90,4 +92,11 @@ test('Gmail: snapshot elétrico inconsistente bloqueia SMTP e registra falha rec
  for(const snapshot of [null,{material_eletrico:true,to:['recipient@example.com'],cc:['intruso@example.com'],electrical:['other@example.com']}]){
  const r=await run({id},{doc:{material_eletrico:true,recipient_snapshot:snapshot}});assert.equal(r.status,409);assert.equal(r.mail,undefined);assert.equal(r.patch.email_status,'failed');
  }
+});
+
+test('Gmail V3: fornecedores e PDF anexado usam o documento congelado; falha PDF impede SMTP',async()=>{
+ const item={code:'BPZ0043229',qty:2,box:'b',supplier_name:'Empresa <A>',manufacturer_reference:'BP26005-31100-007',source_order:'VH21353',source_line:'1',operator:'Operador',scanned_at:'2026-11-30T12:00:00Z'};
+ const r=await run({id},{doc:{items:[item,{...item,code:'BMA0000705',supplier_name:'Empresa B',manufacturer_reference:'MGN12-CZ-FC'}],boxes:[{id:'b',name:'Caixa 01'}]}});
+ assert.equal(r.status,200);assert.match(r.mail.html,/Fornecedores: Diversos/);assert.match(r.mail.html,/Empresa &lt;A&gt;/);assert.match(r.mail.html,/BP26005-31100-007/);assert.equal(r.mail.attachments.length,1);assert.equal(r.mail.attachments[0].content.subarray(0,5).toString(),'%PDF-');
+ const failure=await run({id},{pdfError:true});assert.equal(failure.status,502);assert.equal(failure.mail,undefined);assert.equal(failure.patch.email_status,'failed');
 });

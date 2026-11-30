@@ -13,7 +13,7 @@ test('BMA/BPZ universais: simples, JSON, texto, scanner estruturado e zero tempo
 });
 test('Regressão individual: cada uma das 521 linhas BPZ mantém o hash anterior', {skip:!existsSync('C:/Users/sn1078588/Downloads/VH21338 - BP26005 - MAK.pdf')},async()=>{
  globalThis.DOMMatrix ||= class {};const reference=JSON.parse(readFileSync(new URL('fixtures/pdf-bpz-reference.json',import.meta.url),'utf8'));let count=0;
- for(const f of reference.files){const p=await readOrderPdf(new File([readFileSync('C:/Users/sn1078588/Downloads/'+f.name)],f.name));assert.equal(p.hash,f.pdf_sha256);assert.equal(p.rows.length,f.rows.length);for(const [i,r] of p.rows.entries()){assert.equal(createHash('sha256').update(JSON.stringify(r)).digest('hex'),f.rows[i],f.name+' linha '+(i+1));count++;}}
+ for(const f of reference.files){const p=await readOrderPdf(new File([readFileSync('C:/Users/sn1078588/Downloads/'+f.name)],f.name));assert.equal(p.hash,f.pdf_sha256);assert.equal(p.rows.length,f.rows.length);for(const [i,r] of p.rows.entries()){assert.equal(createHash('sha256').update(JSON.stringify(Object.fromEntries(['order','sequence','line','code','description','ordered','project','station','drawing','revision','due','page','warnings','errors'].map(k=>[k,r[k]])))).digest('hex'),f.rows[i],f.name+' linha '+(i+1));count++;}}
  assert.equal(count,521);
 });
 test('PDF sintético BMA: extrator canônico preserva referência L, destino e quantidade',async()=>{

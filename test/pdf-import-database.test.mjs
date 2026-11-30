@@ -113,7 +113,7 @@ test('PostgreSQL: transação, saldo entre lotes, idempotência, RLS, início e 
    const name='VH'+n+' - BP'+(n==='21715'?'25024':'26005')+' - MAK.pdf';
    const parsed=await readOrderPdf(new File([readFileSync(fixtureDir+'/'+name)],name));
    const staged=await stage(allBatch,parsed.rows,parsed.hash);
-   all.push(...parsed.rows.map((r,i)=>({file_id:staged,index:i+1,quantity:r.ordered,project:r.project,station:r.station,description:r.description,reason:''})));
+   all.push(...parsed.rows.map((r,i)=>({file_id:staged,index:i+1,quantity:r.ordered,project:r.project,station:r.station,description:r.description,reason:r.reconciliation_warnings?.length?'Referência da etiqueta conferida no teste documental':''})));
   }
   const generated=await rpc('confirm_pdf_import',[allBatch,JSON.stringify(all)],['uuid','jsonb']);
   assert.equal(generated.length,8);assert.equal(generated.reduce((n,d)=>n+d.items,0),521);
