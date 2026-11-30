@@ -124,3 +124,5 @@ input.zero-quantity { border:2px solid #c9232b; }
 .item-source{display:block;font-size:11px;color:#68717d;font-weight:400;margin-top:5px}
 #item-duplicate-review{margin:16px 0;overflow-wrap:anywhere}
 #item-duplicate-review textarea{width:100%;min-height:80px;font:inherit;border:1px solid #dfe2e8;border-radius:7px;padding:10px}
+
+.supplier-batch{display:flex;gap:12px;align-items:center;padding:12px 0;flex-wrap:wrap}.item-metadata{display:block;font-size:11px;line-height:1.5;color:#657084;max-width:260px;white-space:normal;overflow-wrap:anywhere}@media print{.item-metadata{font-size:8px;max-width:160px}}

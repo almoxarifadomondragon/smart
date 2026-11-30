@@ -1,3 +1,4 @@
+import {destination} from './item-metadata.js';
 export const pad = n => String(n).padStart(6,'0');
 // Mesma regra de smart_private.destination_code: espaços ASCII nas pontas e a-z.
 // Identificadores textuais; não converter números nem remover zeros à esquerda.
@@ -7,10 +8,10 @@ export function destinationError(expected,found){
  error.code='DESTINATION_MISMATCH';return error;
 }
 export function destinationIssues(doc){return (doc.items||[]).filter(item=>!normalizeDestinationCode(doc.project)||!normalizeDestinationCode(doc.station)||normalizeDestinationCode(item.project)!==normalizeDestinationCode(doc.project)||normalizeDestinationCode(item.station)!==normalizeDestinationCode(doc.station));}
-export function assertUniformDestination(doc){const issues=destinationIssues(doc);if(issues.length)throw destinationError(doc,issues[0]);return true;}
+export function assertUniformDestination(doc){destination(doc.project,doc.station);const issues=destinationIssues(doc);if(issues.length)throw destinationError(doc,issues[0]);return true;}
 export function resolveItemDestination(doc,item,{allowMissing=false}={}){
  const expected={project:normalizeDestinationCode(doc.project),station:normalizeDestinationCode(doc.station)};
- const found={project:normalizeDestinationCode(item.project),station:normalizeDestinationCode(item.station)};
+ const raw=destination(item.project,item.station,{read:true});const found={project:normalizeDestinationCode(raw.project),station:normalizeDestinationCode(raw.station)};
  if(['project','station'].some(key=>expected[key]&&found[key]&&expected[key]!==found[key]))throw destinationError(expected,found);
  const result={project:expected.project||found.project,station:expected.station||found.station};
  if(!allowMissing&&(!result.project||!result.station))throw new Error('Preencha o projeto e a estação da primeira peça para definir o destino do romaneio.');
@@ -42,7 +43,7 @@ export function manifestCsv(doc) {
 }
 export function validatePurchase(order='',line='') {
   if (!order && !line) return;
-  if (!/^\d{1,40}$/.test(order) || !/^\d{1,20}$/.test(line)) throw new Error('Preencha o número do pedido de compras e o item do pedido usando apenas números.');
+  if (!/^(?:[A-Z]{2}\d{1,20}|\d{1,40})$/.test(order) || !/^\d{1,20}$/.test(line)) throw new Error('Preencha o número do pedido de compras e o item do pedido usando apenas números.');
 }
 export function parseCode(raw) {
   const code = raw.trim().toUpperCase();
@@ -54,11 +55,12 @@ export function parseQR(raw) {
   if (/^(?:BMA|BPZ)\d{7}$/i.test(text)) return {code:parseCode(text)};
   if (text.includes('$')) {
     const parts = text.split('$').map(part=>part.trim());
+    if(parts.length===7&&/^ORDSAT[0-9]{1,20}$/i.test(parts[2])&&!parts[3])parts[3]='0';
     if (parts.length!==7 || parts.some(part=>!part)) throw new Error('QR incompleto: esperado prefixo$BMA/BPZ$projeto$estação$quantidade$pedido$item.');
     const [qr_prefix,rawCode,project,station,rawQty,purchase_order,purchase_order_item] = parts;
     if (qr_prefix.length>80 || project.length>120 || station.length>120) throw new Error('QR contém campos muito longos.');
     validatePurchase(purchase_order,purchase_order_item);
-    return {code:parseCode(rawCode),project,station,qty:parseQrQuantity(rawQty),purchase_order,purchase_order_item,qr_prefix};
+    return {code:parseCode(rawCode),...destination(project,station,{read:true}),qty:parseQrQuantity(rawQty),purchase_order,purchase_order_item,qr_prefix};
   }
   let values;
   try { values = JSON.parse(text); } catch {
@@ -70,14 +72,15 @@ export function parseQR(raw) {
   }
   if (!values || typeof values !== 'object') throw new Error('Formato do QR code não reconhecido.');
   values = Object.fromEntries(Object.entries(values).map(([k,v])=>[k.toLowerCase(),v]));
-  const code = parseCode(String(values.bma ?? values.bpz ?? values.codigo ?? values['código'] ?? values.code ?? ''));
-  const project = String(values.projeto ?? values.project ?? '').trim();
-  const station = String(values['estação'] ?? values.estacao ?? values.station ?? '').trim();
+  const code = parseCode(String(values.bma ?? values.bpz ?? values.codigo ?? values['código'] ?? values.code ?? values.art ?? values['cod art'] ?? ''));
+  const dest=String(values.dest??'').trim();
+  const project = String(values.projeto ?? values.project ?? dest.split('-')[0] ?? '').trim();
+  const station = String(values['estação'] ?? values.estacao ?? values.station ?? (dest.includes('-')?dest.split('-')[1]:'') ).trim();
   const qty = parseQrQuantity(values.quantidade ?? values.qty ?? 1);
   const purchase_order = String(values.purchase_order ?? values.pedido ?? '').trim();
   const purchase_order_item = String(values.purchase_order_item ?? values.item_pedido ?? '').trim();
   validatePurchase(purchase_order,purchase_order_item);
-  return {code,project,station,qty,...(purchase_order?{purchase_order,purchase_order_item}:{})};
+  return {code,...destination(project,station,{read:true}),qty,...(purchase_order?{purchase_order,purchase_order_item}:{}),...(values.reffab?{manufacturer_reference:String(values.reffab).trim()}:{}),...(values.fornecedor?{supplier_name:String(values.fornecedor).trim()}:{} )};
 }
 export function validateManifest(doc) {
   if (!doc.project?.trim() || !doc.station?.trim()) throw new Error('Preencha o projeto e a estação.');

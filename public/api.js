@@ -17,7 +17,7 @@ export const login = (email,password) => request('/auth/v1/token?grant_type=pass
 export const logout = () => request('/auth/v1/logout','POST');
 export const getDashboard = () => request('/rest/v1/rpc/get_picking_dashboard','POST',{});
 export const searchPhysicalBoxes = parameters => request('/rest/v1/rpc/search_physical_boxes','POST',parameters);
-export const searchDocuments = parameters => request('/rest/v1/rpc/search_picking_documents','POST',parameters);
+export const searchDocuments = parameters => request('/rest/v1/rpc/search_picking_documents_v3','POST',parameters);
 export async function getDocument(id){const rows=await request('/rest/v1/picking_documents?select=*&id=eq.'+encodeURIComponent(id));if(!rows?.length)throw new Error('Separação não encontrada ou sem permissão de consulta.');return rows[0];}
 export const createDocument = (project,station) => request('/rest/v1/rpc/create_picking','POST',{p_project:project,p_station:station});
 export const saveDocument = doc => request('/rest/v1/rpc/save_picking_versioned','POST',{p_id:doc.id,p_project:doc.project,p_station:doc.station,p_boxes:doc.boxes,p_items:doc.items,p_revision:doc.revision??0});
@@ -41,7 +41,7 @@ export async function getMembership(userId) {
  return rows[0];
 }
 export const getManagers=()=>request('/rest/v1/project_managers?select=*&order=project_code');
-export const saveManager=m=>request('/rest/v1/rpc/save_project_manager','POST',{p_id:m.id||null,p_project:m.project_code,p_email:m.email,p_active:m.active});
+export const saveManager=m=>request('/rest/v1/rpc/save_project_manager_named','POST',{p_id:m.id||null,p_project:m.project_code,p_email:m.email,p_active:m.active,p_name:m.responsible_name||''});
 export const previewRecipients=(id,additional,reason,material_eletrico=false)=>request('/rest/v1/rpc/preview_recipients','POST',{p_id:id,p_additional:additional,p_exception_reason:reason||null,p_material_eletrico:material_eletrico});
 export const manageUsers=body=>request('/functions/v1/manage-users','POST',body);
 export const resolveEmail=(id,sent,note)=>request('/rest/v1/rpc/resolve_manifest_email','POST',{p_id:id,p_sent:sent,p_note:note});
@@ -60,3 +60,7 @@ export const reviewPdfOrderLine=(file,index,reason)=>request('/rest/v1/rpc/revie
 export const pdfImportDetails=id=>request('/rest/v1/rpc/pdf_import_details','POST',{p_id:id});
 
 export const previewItemDuplicates=(document,item)=>request('/rest/v1/rpc/preview_item_duplicates','POST',{p_document:document,p_item:item});
+
+export const supplierSuggestions=()=>request('/rest/v1/rpc/supplier_suggestions','POST',{});
+
+export const lookupItemMetadata=(code,order,line,project,station)=>request('/rest/v1/rpc/lookup_item_metadata','POST',{p_code:code,p_order:order,p_line:line,p_project:project,p_station:station});

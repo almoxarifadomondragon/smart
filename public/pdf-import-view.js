@@ -20,7 +20,7 @@ export function importSelection(rows){
   const errors=validateOrderRow(row);
   if(errors.length||row.conflict||row.duplicate_in_batch)throw Error('Corrija as pendências das linhas selecionadas.');
   if(!Number.isFinite(row.quantity)||row.quantity<=0||row.quantity>row.ordered-row.allocated||Math.abs(row.quantity*100-Math.round(row.quantity*100))>0.00001)throw Error('Quantidade inválida ou superior ao saldo.');
-  if((row.warnings.length||['description','project','station'].some(k=>row[k]!==row.original[k]))&&row.reason.trim().length<5)throw Error('Justifique as correções e divergências antes de confirmar.');
+  if(([...(row.warnings||[]),...(row.reconciliation_warnings||[])].length||['description','project','station'].some(k=>row[k]!==row.original[k]))&&row.reason.trim().length<5)throw Error('Justifique as correções e divergências antes de confirmar.');
  }
  return selected.map(r=>({file_id:r.file_id,index:r.index,quantity:r.quantity,description:r.description,project:r.project,station:r.station,reason:r.reason}));
 }
@@ -117,7 +117,7 @@ export function mountPdfImports(root,context){
  function editRow(row){
   if(state.busy)return;
   const dialog=document.createElement('dialog');dialog.className='pdf-edit-dialog';dialog.setAttribute('aria-label','Detalhes e edição do item');
-  dialog.innerHTML=`<form><h2>Detalhes do item</h2><p><strong>${escape(row.order)} · Seq. ${escape(row.sequence)} · L:${escape(row.line)} · ${escape(row.code)}</strong></p>
+  dialog.innerHTML=`<form><h2>Detalhes do item</h2><p>Fornecedor: ${escape(row.supplier_name||'Não informado')} (${escape(row.supplier_code||'sem código')})<br>RefFab: ${escape(row.manufacturer_reference||'Não informado')} · BP: ${escape(row.drawing_code||'—')}<br>Destino: ${escape(row.destination_type||'PROJECT')} · Linha comercial: ${escape(row.order_sequence||row.sequence)} · Quantidade comercial: ${number(row.commercial_quantity||row.ordered)}</p><p><strong>${escape(row.order)} · Seq. ${escape(row.sequence)} · L:${escape(row.line)} · ${escape(row.code)}</strong></p>
    <div class="fields">${input('Descrição','description',row.description)}${input('Projeto','project',row.project)}${input('Estação','station',row.station)}${input('Quantidade a importar','quantity',row.quantity,'number')}</div>
    <p>Solicitada: ${number(row.ordered)} · Anterior: ${number(row.allocated)} · Saldo: ${number(row.ordered-row.allocated)}</p>
    <label class="field">Justificativa de correção ou divergência<input name="reason" maxlength="1000" value="${escape(row.reason)}"></label>

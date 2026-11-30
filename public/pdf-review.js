@@ -7,7 +7,7 @@ export function rowIssues(row){
  if(row.duplicate_in_batch)issues.push('Linha repetida em outro PDF do lote');
  if(row.conflict)issues.push('Pedido alterado; revisão administrativa necessária');
  if(!Number.isFinite(row.quantity)||row.quantity<=0||row.quantity>row.ordered-row.allocated||Math.abs(row.quantity*100-Math.round(row.quantity*100))>0.00001)issues.push('Quantidade inválida ou superior ao saldo');
- if(((row.warnings||[]).length||['description','project','station'].some(k=>row[k]!==row.original?.[k]))&&String(row.reason||'').trim().length<5)issues.push('Justifique as correções e divergências');
+ if(([...(row.warnings||[]),...(row.reconciliation_warnings||[])].length||['description','project','station'].some(k=>row[k]!==row.original?.[k]))&&String(row.reason||'').trim().length<5)issues.push('Justifique as correções e divergências');
  return [...new Set(issues)];
 }
 export function rowStatus(row){
@@ -18,7 +18,7 @@ export function rowStatus(row){
 }
 export function filterReviewRows(rows,filters={},sort='order'){
  const needle=String(filters.search||'').trim().toLocaleLowerCase('pt-BR');
- return rows.filter(r=>!r.excluded&&(!needle||[r.order,r.code,r.description].some(v=>String(v||'').toLocaleLowerCase('pt-BR').includes(needle)))&&
+ return rows.filter(r=>!r.excluded&&(!needle||[r.order,r.code,r.description,r.supplier_name,r.supplier_code,r.manufacturer_reference,r.drawing_code].some(v=>String(v||'').toLocaleLowerCase('pt-BR').includes(needle)))&&
   ['order','project','station'].every(k=>!filters[k]||r[k]===filters[k])&&(!filters.status||rowStatus(r)===filters.status)&&(!filters.selected||r.selected))
   .sort((a,b)=>(sort==='quantity'?Number(a.quantity)-Number(b.quantity):String(a[sort]).localeCompare(String(b[sort]),'pt-BR',{numeric:true}))||a.index-b.index);
 }
