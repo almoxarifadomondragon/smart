@@ -56,3 +56,9 @@ Capturas locais: `tmp/pdf-start-blocked.jpg` e `tmp/pdf-start-confirmed.jpg`. Co
 ## Orientação operacional
 
 Após a publicação, atualizar o painel e abrir novamente a pendente. Se existir separação própria ativa, usar o botão do aviso, concluir o trabalho real correspondente e retornar à pendente para iniciar explicitamente. Não cancelar ou excluir separações apenas para contornar o bloqueio.
+
+## Publicação concluída
+
+Correção de produção: commit `f4c689b99aefb1215fc1513ed765d2ba2b9a3987`. [GitHub Pages #23](https://github.com/almoxarifadomondragon/smart/actions/runs/46436719022) concluído com sucesso em 29 segundos. O app.js público respondeu HTTP 200 e foi comparado integralmente ao arquivo testado (normalizando CRLF): conteúdo idêntico, SHA-256 `5d5d1b938a00f3f308094e23e917015a8202bc4f43364954e41df66b98865bc6`.
+
+Os cinco arquivos desta entrega foram conferidos no remoto sem divergências. [Abrir painel oficial](https://almoxarifadomondragon.github.io/smart/). Atualizar a página para carregar a correção; a separação real #000028 permanece sob controle operacional do usuário.
