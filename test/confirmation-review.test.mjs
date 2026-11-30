@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {ManagerList} from '../public/manager-list.js';
 import {confirmReviewedDocument,confirmationFailure} from '../public/administration.js';
 
 function harness(){
@@ -15,7 +16,7 @@ function harness(){
  }
  const api={previewRecipients:(id,additional,reason,material_eletrico)=>new Promise((resolve,reject)=>calls.push({id,additional:[...additional],reason,material_eletrico,resolve,reject}))};
  const source=fs.readFileSync(new URL('../public/administration.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replaceAll('export ','');
- const context={api,document:{createElement:()=>new Panel(),querySelector:s=>s==='#page'?page:s==='[data-action="confirm"]'?confirm:null},console,structuredClone};
+ const context={api,ManagerList,document:{createElement:()=>new Panel(),querySelector:s=>s==='#page'?page:s==='[data-action="confirm"]'?confirm:null},console,structuredClone};
  vm.runInNewContext(source+'\nthis.review=reviewRecipients;this.approval=recipientApproval;',context);
  const doc={id:'race',project:'P'},ctx={demo:false,admin:false,recipients:[],managers:[]};
  const start=options=>context.review(doc,ctx,options);
