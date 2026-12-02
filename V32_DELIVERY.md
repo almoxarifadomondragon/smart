@@ -1,6 +1,6 @@
 # V3.2 — Cancelamento seguro de separações abandonadas
 
-Estado: backend instalado e verificado no projeto oficial; publicação do frontend em andamento. Data: 02/12/2026. Base: 69bdc43cf48a84b970e97d0702c84b5163a89018. Destinos exclusivos: almoxarifadomondragon/smart e Supabase qrcpprvxjgcnlxyushsg.
+Estado: V3.2 instalada no Supabase oficial e publicada no GitHub Pages, com verificação concluída. Data: 02/12/2026. Base: 69bdc43cf48a84b970e97d0702c84b5163a89018. Destinos exclusivos: almoxarifadomondragon/smart e Supabase qrcpprvxjgcnlxyushsg.
 
 ## Inventário e riscos confirmados
 
@@ -82,4 +82,6 @@ Suíte final: 148 testes aprovados, zero falhas/ignorados. Concorrência nativa:
 
 Preservação: todas as linhas originais das 15 tabelas continuam iguais, descontando somente as colunas novas nulas; zero IDs históricos ausentes. Os 45 documentos confirmados do backup permaneceram integralmente intactos, assim como as cinco entregas e suas tentativas de e-mail. Durante o trabalho, operadores adicionaram quatro documentos, duas caixas e novas importações, com 35 eventos operacionais próprios; essas inclusões legítimas foram preservadas. Nenhuma operação real foi cancelada pelo agente: a tabela de operações e a contagem de canceladas estavam ambas em zero na verificação anterior à publicação.
 
-Pendente nesta revisão: publicar e verificar GitHub Pages. A captura de backup é privada e não foi enviada ao repositório.
+Publicação concluída: frontend no commit 181a0e71c9fc7a74c43bbc7363a1c8ba019e6712. [Publicar GitHub Pages #28](https://github.com/almoxarifadomondragon/smart/actions/runs/46947230733), acionado manualmente na branch main, terminou com Success em 28 s. Os oito arquivos públicos responderam HTTP 200 e corresponderam integralmente aos arquivos testados, normalizando somente CRLF/LF. A tela inicial carregou app.js?v=3.2.20261202 sem erros de console. Os 26 arquivos publicados foram comparados com a implementação local, sem divergências.
+
+Nenhuma pendência de implementação/publicação identificada nesta entrega. Permanecem limites operacionais explícitos: métricas locais não são SLA de produção; resultado unknown exige conferência e não libera reenvio automático; qualquer vínculo físico exige regularização autorizada antes do cancelamento. A captura de backup é privada e não foi enviada ao repositório. Nenhuma separação real foi cancelada e nenhum e-mail real foi enviado pelo agente.
