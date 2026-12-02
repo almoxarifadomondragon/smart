@@ -1,16 +1,21 @@
 const URL = 'https://qrcpprvxjgcnlxyushsg.supabase.co';
 const KEY = 'sb_publishable_r2eHPLJGxh7BDzq-kb1xSQ_uoWHRevl';
-let session;
+let session,refreshing;
+const REQUEST_TIMEOUTS={read:20000,write:45000,pdf:120000,auth:15000};
+async function limitedFetch(url,options,timeout){
+ const controller=new AbortController();let timer;
+ try{return await Promise.race([(async()=>{const response=await fetch(url,{...options,signal:controller.signal});const data=await response.json().catch(()=>null);return {response,data};})(),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();const error=new Error('O limite de espera foi atingido. Consulte o resultado antes de repetir uma gravação.');error.code='CLIENT_TIMEOUT';error.uncertain=options.method!=='GET';reject(error);},timeout);})]);}
+ catch(error){if(!error.status)error.uncertain=options.method!=='GET';throw error;}finally{clearTimeout(timer);}
+}
+
 export const setSession = value => {session=value;};
 async function request(path,method='GET',body,form=false) {
   if(session?.expires_at && session.expires_at*1000 < Date.now()+60000 && !path.startsWith('/auth/v1/token')) {
-    const refreshed = await fetch(URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})});
-    if(!refreshed.ok) throw new Error('Sua sessão expirou. Saia e entre novamente.');
-    session = await refreshed.json();
+    refreshing ||= (async()=>{const {response,data}=await limitedFetch(URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refresh_token})},REQUEST_TIMEOUTS.auth);if(!response.ok)throw new Error('Sua sessão expirou. Saia e entre novamente.');session=data;})().finally(()=>{refreshing=null;});
+    try{await refreshing;}catch(error){error.beforeWrite=true;error.uncertain=false;throw error;}
   }
-  const response = await fetch(URL+path,{method,headers:{apikey:KEY,...(session?{Authorization:`Bearer ${session.access_token}`} : {}),...(!form?{'Content-Type':'application/json'}:{})},...(body?{body:form?body:JSON.stringify(body)}:{})});
-  const data = await response.json().catch(()=>null);
-  if (!response.ok) {const error=new Error(data?.msg || data?.message || data?.error_description || 'Não foi possível conectar ao Supabase.');error.code=data?.code;error.status=response.status;throw error;}
+  const {response,data}=await limitedFetch(URL+path,{method,headers:{apikey:KEY,...(session?{Authorization:`Bearer ${session.access_token}`} : {}),...(!form?{'Content-Type':'application/json'}:{})},...(body?{body:form?body:JSON.stringify(body)}:{})},path.includes('/import-pdf-order')?REQUEST_TIMEOUTS.pdf:method==='GET'?REQUEST_TIMEOUTS.read:REQUEST_TIMEOUTS.write);
+  if (!response.ok) {const error=new Error(data?.msg || data?.message || data?.error_description || 'Não foi possível conectar ao Supabase.');error.code=data?.code;error.status=response.status;error.uncertain=response.status>=500;throw error;}
   return data;
 }
 export const login = (email,password) => request('/auth/v1/token?grant_type=password','POST',{email,password});
@@ -77,3 +82,6 @@ export const previewItemDuplicates=(document,item)=>request('/rest/v1/rpc/previe
 export const supplierSuggestions=()=>request('/rest/v1/rpc/supplier_suggestions','POST',{});
 
 export const lookupItemMetadata=(code,order,line,project,station)=>request('/rest/v1/rpc/lookup_item_metadata','POST',{p_code:code,p_order:order,p_line:line,p_project:project,p_station:station});
+
+export const updatePickingSupplierBatch=parameters=>request('/rest/v1/rpc/update_picking_supplier_batch','POST',parameters);
+export const supplierOperation=(id,operation)=>request('/rest/v1/rpc/get_picking_supplier_operation','POST',{p_id:id,p_operation:operation});

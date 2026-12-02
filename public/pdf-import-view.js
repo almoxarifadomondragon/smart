@@ -1,4 +1,6 @@
-import {readOrderPdf,PDF_LIMITS,groupOrderRows,validateOrderRow} from './pdf-orders.js';
+import {inspectPdfUpload,PDF_CONCURRENCY} from './pdf-upload.js';
+import {boundedQueue} from './operation-state.js';
+import {PDF_LIMITS,groupOrderRows,validateOrderRow} from './pdf-orders.js';
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const states=new Map();
 const number=value=>Number(value||0).toLocaleString('pt-BR',{maximumFractionDigits:2});
@@ -29,6 +31,9 @@ export function mountPdfImports(root,context){
  const {api,userId,readOnly,admin,openDocument,toast}=context;
  let state=states.get(userId);
  if(!state){state={files:[],rows:[],batch:null,busy:false,progress:'',error:'',page:1,filters:{},sort:'order',result:null,history:null,historyPage:1,historyFilters:{}};states.set(userId,state);}
+ const durableKey='smart.pdf.confirmation.'+userId;
+ const rememberConfirmation=value=>{try{if(value)sessionStorage.setItem(durableKey,JSON.stringify({batch:state.batch}));else sessionStorage.removeItem(durableKey);}catch{}};
+ if(!state.batch){try{const saved=JSON.parse(sessionStorage.getItem(durableKey)||'null');if(saved?.batch){state.batch=saved.batch;state.uncertain=true;}}catch{}}
  const fail=error=>{state.error=error.message;paint();};
  state.pageSize ||= 25;state.view ||= 'all';state.step ||= 'review';
  const filtered=()=>filterReviewRows(state.rows,state.filters,state.sort);
@@ -66,7 +71,7 @@ export function mountPdfImports(root,context){
    const seen=new Set();
    for(const row of state.rows){const identity=[row.order,row.line,row.code].join('|');row.duplicate_in_batch=seen.has(identity);if(row.duplicate_in_batch)row.selected=false;seen.add(identity);}
    state.headers=preview.files.map(f=>({name:f.name,...f.header}));
-   state.page=1;
+   state.page=Math.max(1,state.page);
  }
  async function resume(id){
   try{state.batch=id;state.result=null;state.error='';const preview=await api.previewPdfImport(id);state.files=preview.files.map(f=>({name:f.name,hash:f.hash,id:f.id,status:f.rows.length+' linhas validadas'}));applyPreview(preview);paint();}catch(error){fail(error);}
@@ -78,16 +83,22 @@ export function mountPdfImports(root,context){
    state.batch ||= crypto.randomUUID();
    await api.beginPdfImport(state.batch);
    const hashes=new Set(state.files.filter(f=>f.hash).map(f=>f.hash));
-   for(const file of state.files.filter(f=>!f.hash)){
+   const updateProgress=()=>{const status=root.querySelector('[data-pdf-progress]');if(status)status.textContent=state.progress;for(const f of state.files){const target=root.querySelector('[data-pdf-status="'+f.clientId+'"]');if(target)target.textContent=f.status;}};
+   for(const file of state.files)file.clientId ||= crypto.randomUUID();
+   paint();
+   await boundedQueue(state.files.filter(f=>!f.hash&&f.file),async file=>{
+    let reserved;
     try{
-     file.status='Lendo';paint();
-     const parsed=await readOrderPdf(file.file,(page,total)=>{state.progress=file.name+' · página '+page+' de '+total;paint();});
-     if(hashes.has(parsed.hash)){file.status='Arquivo duplicado neste lote';continue;}
-     file.status='Validando e armazenando no servidor';paint();
-     const stored=await api.stagePdfOrder(state.batch,file.file);
-     file.id=stored.id;file.hash=stored.hash;hashes.add(stored.hash);file.status=stored.rows+' linhas · '+stored.pages+' páginas';
-    }catch(error){file.status=error.message;}
-   }
+     file.status='Preparando arquivo';state.progress='Enviando arquivos · '+state.files.filter(f=>f.hash).length+' concluídos de '+state.files.length;updateProgress();
+     const inspected=await inspectPdfUpload(file.file);file.hash_ms=inspected.hash_ms;
+     if(hashes.has(inspected.hash)){file.status='Arquivo duplicado neste lote';updateProgress();return;}
+     reserved=inspected.hash;hashes.add(reserved);
+     file.status='Enviando, extraindo e validando no servidor';updateProgress();
+     const started=performance.now();const stored=await api.stagePdfOrder(state.batch,file.file);
+     file.stage_ms=performance.now()-started;file.id=stored.id;file.hash=stored.hash;file.status=stored.rows+' linhas · '+stored.pages+' páginas';
+    }catch(error){if(reserved)hashes.delete(reserved);file.status=error.message+' · Tente novamente para consultar/reprocessar apenas este arquivo.';}
+    state.progress='Arquivos validados: '+state.files.filter(f=>f.hash).length+' de '+state.files.length;updateProgress();
+   },PDF_CONCURRENCY);
    applyPreview(await api.previewPdfImport(state.batch));
   }catch(error){state.error=error.message;}
   finally{state.busy=false;state.progress='';paint();}
@@ -95,19 +106,21 @@ export function mountPdfImports(root,context){
  async function confirm(){
   if(state.busy)return;
   try{
-   if(state.step!=='summary')return;
+   if(state.step!=='summary'||state.uncertain)return;
    const selection=importSelection(state.rows),groups=groupOrderRows(selectedOrderRows(state.rows));
    const orders=new Set(selectedOrderRows(state.rows).map(r=>r.order));
    state.busy=true;paint();
    if(!await askImport('Confirmação final',`${orders.size} pedidos · ${selection.length} linhas · ${number(selection.reduce((n,r)=>n+r.quantity,0))} peças\n${groups.map(g=>g.project+' / '+g.station+' — '+g.rows.length+' linhas').join('\n')}\nConfirmar e gerar ${groups.length} separações pendentes?`))return;
-   state.busy=true;state.error='';paint();
+   state.busy=true;state.error='';state.progress='Gerando separações · Validando saldos e registrando o lote';paint();
+   rememberConfirmation(true);
    state.result=await api.confirmPdfImport(state.batch,selection);
+   rememberConfirmation(false);state.uncertain=false;
    await history();
   }catch(error){
    // Re-read the durable result after a lost HTTP response, preserving the batch ID.
-   try{const saved=await api.previewPdfImport(state.batch);if(saved.state==='confirmed'){state.result=saved.result;return;}}catch{}
-   state.error=error.message;
-  }finally{state.busy=false;paint();}
+   try{const saved=await api.previewPdfImport(state.batch);if(saved.state==='confirmed'){state.result=saved.result;state.uncertain=false;rememberConfirmation(false);return;}}catch{}
+   state.error=error.message;if(error.uncertain){state.uncertain=true;state.error='Resultado incerto. Consulte o lote antes de repetir a confirmação.';}else rememberConfirmation(false);
+  }finally{state.busy=false;state.progress='';paint();}
  }
  async function cancel(id=state.batch){
   const reason=await askImport('Cancelar lote','Informe a justificativa do cancelamento. Somente separações pendentes podem liberar o saldo reservado.',true);
@@ -173,9 +186,12 @@ export function mountPdfImports(root,context){
    ${summary.pending?'<p class="error" role="alert">Existem pendências impeditivas nos itens selecionados. Volte à conferência para corrigi-las.</p>':''}
    <div class="pdf-summary-table"><table><thead><tr><th>Projeto</th><th>Estação</th><th>Linhas selecionadas</th><th>Peças</th></tr></thead><tbody>${summary.groups.map(g=>`<tr><td>${escape(g.project)}</td><td>${escape(g.station)}</td><td>${g.rows.length}</td><td>${number(g.qty)}</td></tr>`).join('')}</tbody></table></div>
    ${summary.groups.map(g=>`<details><summary>Projeto ${escape(g.project)} · Estação ${escape(g.station)} · ${g.rows.length} linhas</summary><ul class="pdf-summary-items">${g.rows.map(r=>`<li><strong>${escape(r.order)} · L:${escape(r.line)} · ${escape(r.code)}</strong> — ${escape(r.description)} · ${number(r.quantity)} peças</li>`).join('')}</ul></details>`).join('')}
-   <div class="actions pdf-review-next"><button id="pdf-back" ${state.busy?'disabled':''}>Voltar à conferência</button><button class="primary" id="pdf-confirm" ${state.busy||!selected.length||summary.pending?'disabled':''}>Confirmar e gerar separações</button></div></section>`;
+   <div class="actions pdf-review-next"><button id="pdf-back" ${state.busy?'disabled':''}>Voltar à conferência</button><button class="primary" id="pdf-confirm" ${state.busy||state.uncertain||!selected.length||summary.pending?'disabled':''}>Confirmar e gerar separações</button></div></section>`;
  }
 
+ async function reconcile(){
+  try{const saved=await api.previewPdfImport(state.batch);if(saved.state==='confirmed'){state.result=saved.result;state.uncertain=false;state.error='';rememberConfirmation(false);}else{state.error='Resultado ainda não confirmado. Aguarde e consulte novamente; nenhum novo envio foi realizado.';}paint();}catch(error){fail(error);}
+ }
  function paint(){
   if(!root.isConnected){if(state.repaint&&state.repaint!==paint)state.repaint();return;}
   const rows=filtered(),pages=Math.max(1,Math.ceil(rows.length/state.pageSize));state.page=Math.min(state.page,pages);
@@ -183,10 +199,11 @@ export function mountPdfImports(root,context){
   const metrics=[['PDFs processados',state.files.filter(f=>f.hash).length],['Pedidos',new Set(state.rows.map(r=>r.order)).size],['Linhas',state.rows.length],['Peças solicitadas',state.rows.reduce((n,r)=>n+Number(r.ordered||0),0)],['Projetos',new Set(selected.map(r=>r.project)).size],['Separações previstas',groups.length],['Pendências',state.rows.filter(r=>!r.excluded&&rowStatus(r)==='pending').length],['Já importadas',state.rows.filter(r=>r.allocated>0).length],['Selecionadas',selected.length],['Peças selecionadas',selectedQty]];
   const result=state.result;
   root.innerHTML=`<section class="card pdf-import"><div class="card-head"><h2>${readOnly?'Histórico de importações PDF':'Importar pedidos PDF'}</h2></div><div class="card-body">
+   ${state.uncertain?'<p role="alert">Resultado incerto. Não repita a confirmação até consultar o lote.</p><button id="pdf-reconcile">Consultar resultado do lote</button>':''}${state.busy&&state.step==='summary'?'<p role="status">'+escape(state.progress)+'</p><progress aria-label="Gerando separações"></progress>':''}
    ${state.headers?.length?'<details><summary>Cabeçalhos dos pedidos</summary>'+state.headers.map(h=>`<p>${escape(h.name)} · Pedido ${escape(h.order)} · ${escape(h.date)} · Fornecedor ${escape(h.supplier)} · Comprador ${escape(h.buyer)} · Projeto de cabeçalho ${escape(h.header_project||'não informado')}</p>`).join('')+'</details>':''}${state.error?`<p class="error" role="alert">${escape(state.error)}</p>`:''}
    ${!readOnly&&!result&&state.step!=='summary'?`<details class="pdf-files-panel" ${state.rows.length?'':'open'}><summary>Arquivos importados (${state.files.filter(f=>f.hash).length}) · ${new Set(state.rows.map(r=>r.order)).size} pedidos · ${state.rows.length} linhas</summary><div id="pdf-drop" class="pdf-drop"><label class="field">Selecionar pedidos PDF<input id="pdf-files" type="file" accept="application/pdf,.pdf" multiple ${state.busy?'disabled':''}></label><p>Arraste os arquivos aqui · Até 25 PDFs, 20 MB e 200 páginas por arquivo.</p></div>
-   <ul>${state.files.map(f=>`<li>${escape(f.name)} — ${escape(f.status)} ${!state.busy&&!f.hash?`<button data-pdf-remove="${f.id}">Remover</button>`:''}${f.hash?`<button data-pdf-file="${f.id}">Ver PDF</button>`:''}</li>`).join('')}</ul></details>
-   <p role="status">${escape(state.progress)}</p>${state.busy?'<progress aria-label="Processamento em andamento"></progress>':''}
+   <ul>${state.files.map(f=>`<li>${escape(f.name)} — <span data-pdf-status="${f.clientId}">${escape(f.status)}</span> ${!state.busy&&!f.hash?`<button data-pdf-remove="${f.id}">Remover</button>`:''}${f.hash?`<button data-pdf-file="${f.id}">Ver PDF</button>`:''}</li>`).join('')}</ul></details>
+   <p data-pdf-progress role="status">${escape(state.progress)}</p>${state.busy?'<progress aria-label="Processamento em andamento"></progress>':''}
    <div class="actions pdf-process-actions"><button id="pdf-process" ${state.busy||!state.files.length?'disabled':''}>Ler arquivos e conferir</button>${state.batch?`<button id="pdf-cancel" ${state.busy?'disabled':''}>Cancelar lote</button>`:''}</div>`:''}
    ${result?`<h3>Importação realizada · Lote ${escape(state.batch)}</h3><p>${result.length} separações pendentes de início</p>${result.map(d=>`<p><button data-pdf-open="${escape(d.id)}">Separação #${escape(d.number)}</button> · ${escape(d.project)} / ${escape(d.station)} · ${d.items} linhas</p>`).join('')}<button id="pdf-new">Nova importação</button>`:''}
    ${state.rows.length&&!result&&!readOnly?`${state.step==='review'?`<div class="pdf-metrics">${metrics.map(([label,value])=>`<p>${label}<strong>${number(value)}</strong></p>`).join('')}</div>`:''}
@@ -197,6 +214,7 @@ export function mountPdfImports(root,context){
   root.querySelector('#pdf-files')?.addEventListener('change',e=>addFiles(e.target.files));
   const drop=root.querySelector('#pdf-drop');
   if(drop){drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();addFiles(e.dataTransfer.files);};}
+  const reconcileButton=root.querySelector('#pdf-reconcile');if(reconcileButton)reconcileButton.onclick=reconcile;
   root.querySelector('#pdf-process')?.addEventListener('click',process);
   root.querySelector('#pdf-confirm')?.addEventListener('click',confirm);
   root.querySelector('#pdf-cancel')?.addEventListener('click',()=>cancel());
