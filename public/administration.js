@@ -1,7 +1,7 @@
 import {ManagerList,managerListView,bindManagerList} from './manager-list.js';
 const managerListState=new ManagerList();
 import {profileLabel} from './picking-access.js';
-import * as api from './api.js';
+import * as api from './api.js?v=3.1.20261202';
 export const normalizeProject=value=>String(value||'').trim().toUpperCase();
 export function normalizeEmails(values,limit=30){
  const result=[...new Set(values.map(v=>String(v).trim().toLowerCase()))];

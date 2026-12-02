@@ -9,7 +9,7 @@ import {BoxSearch, bindBoxSearch, boxSearchView, searchDemoBoxes} from './box-se
 import * as api from './api.js?v=3.1.20261202';
 import {HistorySearch,historyView,bindHistory,dashboardTotals,documentSummary,searchDemo} from './history.js';
 import {ownsPicking,ownDraft,assertEditable,profileLabel,operationMessage,showOperationError} from './picking-access.js';
-import {settingsView,bindSettings as bindAdministration,reviewRecipients,recipientApproval,confirmationFailure,confirmReviewedDocument,normalizeProject} from './administration.js';
+import {settingsView,bindSettings as bindAdministration,reviewRecipients,recipientApproval,confirmationFailure,confirmReviewedDocument,normalizeProject} from './administration.js?v=3.1.20261202.1';
 import {demoDuplicateReview} from './item-origin.js';
 import {pad,parseQR,parseCode,parseQuantity,validatePurchase,formatQty,totalQty,manifestCsv,validateManifest,normalizeDestinationCode,destinationIssues,assertUniformDestination,resolveItemDestination,validateDestinationSave} from './domain.js';
 const $ = s=>document.querySelector(s);
