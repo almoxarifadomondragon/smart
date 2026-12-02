@@ -43,6 +43,7 @@ export function bindVolume(doc,volumeId,physical){
  });
 }
 export function demoPhysicalContents(box,docs){
+ if(docs.some(d=>d.status==='cancelled'&&d.boxes.some(b=>b.physical_box_id===box.id)))throw new Error('Vínculo físico com separação cancelada exige conferência administrativa.');
  const linked=docs.flatMap(doc=>{
   const volume=doc.boxes.find(b=>b.physical_box_id===box.id);
   return volume?[{doc,volume}]:[];

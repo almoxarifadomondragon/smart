@@ -85,3 +85,6 @@ export const lookupItemMetadata=(code,order,line,project,station)=>request('/res
 
 export const updatePickingSupplierBatch=parameters=>request('/rest/v1/rpc/update_picking_supplier_batch','POST',parameters);
 export const supplierOperation=(id,operation)=>request('/rest/v1/rpc/get_picking_supplier_operation','POST',{p_id:id,p_operation:operation});
+
+export const cancelPicking=parameters=>request('/rest/v1/rpc/cancel_picking','POST',parameters);
+export const getPickingCancellation=(id,operation)=>request('/rest/v1/rpc/get_picking_cancellation','POST',{p_id:id,p_operation_id:operation});

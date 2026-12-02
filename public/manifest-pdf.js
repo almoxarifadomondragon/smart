@@ -17,6 +17,6 @@ export async function createManifestPdf(doc){
    if(y-lines.length*14<45)next();for(const [i,line] of lines.entries())draw(line,9,i===0);y-=10;
   }y-=8;
  }
- const count=pdf.getPageCount();for(const [i,p] of pdf.getPages().entries())p.drawText('MONDRAGON | '+(i+1)+' / '+count+(doc.status==='confirmed'?' | Confirmado':' | RASCUNHO'),{x:margin,y:20,size:8,font:regular,color:rgb(.4,.4,.4)});
+ const count=pdf.getPageCount();for(const [i,p] of pdf.getPages().entries())p.drawText('MONDRAGON | '+(i+1)+' / '+count+(doc.status==='confirmed'?' | Confirmado':doc.status==='cancelled'?' | CANCELADA - SOMENTE CONSULTA':' | RASCUNHO'),{x:margin,y:20,size:8,font:regular,color:rgb(.4,.4,.4)});
  return pdf.save();
 }
