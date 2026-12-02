@@ -23,7 +23,7 @@ test('migração: configuração e recursos relativos apontam para destino ofici
 
 test('migração: login exige vínculo app_members e não usa perfil editável como responsável',async()=>{
  const requests=[];
- const context={...history,fetch:async(url)=>{requests.push(url);return Response.json([]);},Response};
+ const context={...history,AbortController,setTimeout,clearTimeout,fetch:async(url)=>{requests.push(url);return Response.json([]);},Response};
  vm.runInNewContext(read('public/api.js').replaceAll('export ','')+'\nglobalThis.api={getMembership};',context);
  await assert.rejects(context.api.getMembership('user-id'),/Usuário não autorizado/);
  assert.match(requests[0],/app_members\?select=user_id,full_name,role/);
