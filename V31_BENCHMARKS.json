@@ -1,0 +1,594 @@
+{
+  "environment": "Windows / Node 24.22.3 / isolated PGlite 0.3.14; native concurrency PostgreSQL 17.11 localhost",
+  "hosted_write_benchmarks": false,
+  "baseline_commit": "d313e5517ed69fb8358414a75abb3ed6a4d06cea",
+  "samples_note": "5 measurements after warmup; empirical p95 equals sample maximum for n=5, not a production SLA",
+  "comparison": [
+    {
+      "scenario": "confirm_pdf_import",
+      "count": 20,
+      "n": 5,
+      "before_median_ms": 99.82499999999982,
+      "after_median_ms": 41.65949999999998,
+      "reduction_percent": 58.26746806912091,
+      "before_empirical_p95_ms": 114.3118999999997,
+      "after_empirical_p95_ms": 52.52130000000011
+    },
+    {
+      "scenario": "confirm_pdf_import",
+      "count": 142,
+      "n": 5,
+      "before_median_ms": 509.76890000000094,
+      "after_median_ms": 152.80250000000024,
+      "reduction_percent": 70.02514276567284,
+      "before_empirical_p95_ms": 620.5828000000001,
+      "after_empirical_p95_ms": 190.09339999999975
+    },
+    {
+      "scenario": "confirm_pdf_import",
+      "count": 521,
+      "n": 5,
+      "before_median_ms": 6214.778700000003,
+      "after_median_ms": 373.6700999999998,
+      "reduction_percent": 93.98739491721564,
+      "before_empirical_p95_ms": 8827.11,
+      "after_empirical_p95_ms": 571.2567999999992
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 10,
+      "n": 5,
+      "before_median_ms": 29.803899999998976,
+      "after_median_ms": 4.245499999999993,
+      "reduction_percent": 85.75521995443502,
+      "before_empirical_p95_ms": 34.38100000000122,
+      "after_empirical_p95_ms": 5.612999999999374,
+      "before_request_bytes": 3360,
+      "after_request_bytes": 211
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 20,
+      "n": 5,
+      "before_median_ms": 47.57020000000193,
+      "after_median_ms": 3.6409999999996217,
+      "reduction_percent": 92.346048576631,
+      "before_empirical_p95_ms": 48.16979999999603,
+      "after_empirical_p95_ms": 5.578799999999319,
+      "before_request_bytes": 6530,
+      "after_request_bytes": 211
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 50,
+      "n": 5,
+      "before_median_ms": 104.99270000000251,
+      "after_median_ms": 5.457500000000437,
+      "reduction_percent": 94.80201956897926,
+      "before_empirical_p95_ms": 113.2364000000016,
+      "after_empirical_p95_ms": 5.744099999999889,
+      "before_request_bytes": 16040,
+      "after_request_bytes": 211
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 100,
+      "n": 5,
+      "before_median_ms": 288.6796000000031,
+      "after_median_ms": 7.375,
+      "reduction_percent": 97.44526457706056,
+      "before_empirical_p95_ms": 335.91389999999956,
+      "after_empirical_p95_ms": 7.824800000000323,
+      "before_request_bytes": 31890,
+      "after_request_bytes": 211
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 250,
+      "n": 5,
+      "before_median_ms": 1296.3358999999982,
+      "after_median_ms": 13.5649999999996,
+      "reduction_percent": 98.95358911220467,
+      "before_empirical_p95_ms": 1934.459600000002,
+      "after_empirical_p95_ms": 15.20469999999932,
+      "before_request_bytes": 79440,
+      "after_request_bytes": 211
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 500,
+      "n": 5,
+      "before_median_ms": 2699.0102000000043,
+      "after_median_ms": 24.19629999999961,
+      "reduction_percent": 99.1035120949154,
+      "before_empirical_p95_ms": 6819,
+      "after_empirical_p95_ms": 26.124799999999595,
+      "before_request_bytes": 158690,
+      "after_request_bytes": 211
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 1000,
+      "n": 5,
+      "before_median_ms": 6123.9568,
+      "after_median_ms": 45.77419999999984,
+      "reduction_percent": 99.25253881608049,
+      "before_empirical_p95_ms": 6904.059300000008,
+      "after_empirical_p95_ms": 53.827400000000125,
+      "before_request_bytes": 317190,
+      "after_request_bytes": 211
+    }
+  ],
+  "before": [
+    {
+      "scenario": "confirm_pdf_import",
+      "count": 20,
+      "n": 5,
+      "median_ms": 99.82499999999982,
+      "p95_ms": 114.3118999999997,
+      "samples_ms": [
+        114.3118999999997,
+        99.82499999999982,
+        113.72760000000017,
+        86.0027,
+        83.44360000000052
+      ],
+      "groups": 8
+    },
+    {
+      "scenario": "confirm_pdf_import",
+      "count": 142,
+      "n": 5,
+      "median_ms": 509.76890000000094,
+      "p95_ms": 620.5828000000001,
+      "samples_ms": [
+        517.3617000000004,
+        449.1809000000012,
+        509.76890000000094,
+        429.6347999999998,
+        620.5828000000001
+      ],
+      "groups": 8
+    },
+    {
+      "scenario": "confirm_pdf_import",
+      "count": 521,
+      "n": 5,
+      "median_ms": 6214.778700000003,
+      "p95_ms": 8827.11,
+      "samples_ms": [
+        4525.4331999999995,
+        5168.4964,
+        8827.11,
+        7935.953600000001,
+        6214.778700000003
+      ],
+      "groups": 8
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 10,
+      "n": 5,
+      "median_ms": 29.803899999998976,
+      "p95_ms": 34.38100000000122,
+      "samples_ms": [
+        29.803899999998976,
+        24.68529999999737,
+        31.137900000001537,
+        25.84139999999752,
+        34.38100000000122
+      ],
+      "request_bytes": 3360
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 20,
+      "n": 5,
+      "median_ms": 47.57020000000193,
+      "p95_ms": 48.16979999999603,
+      "samples_ms": [
+        41.62969999999768,
+        40.86209999999846,
+        47.876900000002934,
+        48.16979999999603,
+        47.57020000000193
+      ],
+      "request_bytes": 6530
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 50,
+      "n": 5,
+      "median_ms": 104.99270000000251,
+      "p95_ms": 113.2364000000016,
+      "samples_ms": [
+        113.2364000000016,
+        104.99270000000251,
+        110.0205999999962,
+        102.29379999999946,
+        93.61290000000008
+      ],
+      "request_bytes": 16040
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 100,
+      "n": 5,
+      "median_ms": 288.6796000000031,
+      "p95_ms": 335.91389999999956,
+      "samples_ms": [
+        310.53609999999753,
+        335.91389999999956,
+        288.6796000000031,
+        276.07160000000295,
+        280.20610000000306
+      ],
+      "request_bytes": 31890
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 250,
+      "n": 5,
+      "median_ms": 1296.3358999999982,
+      "p95_ms": 1934.459600000002,
+      "samples_ms": [
+        1127.1935999999987,
+        1910.0308000000005,
+        1189.0365999999995,
+        1296.3358999999982,
+        1934.459600000002
+      ],
+      "request_bytes": 79440
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 500,
+      "n": 5,
+      "median_ms": 2699.0102000000043,
+      "p95_ms": 6819,
+      "samples_ms": [
+        6819,
+        4661.331300000005,
+        2658.65830000001,
+        2497.6178000000073,
+        2699.0102000000043
+      ],
+      "request_bytes": 158690
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 1000,
+      "n": 5,
+      "median_ms": 6123.9568,
+      "p95_ms": 6904.059300000008,
+      "samples_ms": [
+        6904.059300000008,
+        6847.593300000008,
+        5278.289000000004,
+        6123.9568,
+        6031.041100000002
+      ],
+      "request_bytes": 317190
+    }
+  ],
+  "after": [
+    {
+      "scenario": "confirm_pdf_import",
+      "count": 20,
+      "n": 5,
+      "median_ms": 41.65949999999998,
+      "p95_ms": 52.52130000000011,
+      "samples_ms": [
+        41.65949999999998,
+        46.158300000000054,
+        52.52130000000011,
+        38.70730000000003,
+        39.63220000000001
+      ],
+      "groups": 8
+    },
+    {
+      "scenario": "confirm_pdf_import",
+      "count": 142,
+      "n": 5,
+      "median_ms": 152.80250000000024,
+      "p95_ms": 190.09339999999975,
+      "samples_ms": [
+        152.80250000000024,
+        171.4971999999998,
+        132.45190000000002,
+        139.79079999999976,
+        190.09339999999975
+      ],
+      "groups": 8
+    },
+    {
+      "scenario": "confirm_pdf_import",
+      "count": 521,
+      "n": 5,
+      "median_ms": 373.6700999999998,
+      "p95_ms": 571.2567999999992,
+      "samples_ms": [
+        351.6709000000001,
+        373.6700999999998,
+        349.4063000000001,
+        571.2567999999992,
+        462.2537000000002
+      ],
+      "groups": 8
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 10,
+      "n": 5,
+      "median_ms": 4.245499999999993,
+      "p95_ms": 5.612999999999374,
+      "samples_ms": [
+        3.662199999999757,
+        3.650499999999738,
+        5.612999999999374,
+        5.3233000000000175,
+        4.245499999999993
+      ],
+      "request_bytes": 211
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 20,
+      "n": 5,
+      "median_ms": 3.6409999999996217,
+      "p95_ms": 5.578799999999319,
+      "samples_ms": [
+        5.578799999999319,
+        5.232199999999466,
+        3.227400000000671,
+        3.6409999999996217,
+        3.1505000000006476
+      ],
+      "request_bytes": 211
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 50,
+      "n": 5,
+      "median_ms": 5.457500000000437,
+      "p95_ms": 5.744099999999889,
+      "samples_ms": [
+        5.457500000000437,
+        4.954999999999927,
+        5.501399999999194,
+        5.744099999999889,
+        4.9465000000000146
+      ],
+      "request_bytes": 211
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 100,
+      "n": 5,
+      "median_ms": 7.375,
+      "p95_ms": 7.824800000000323,
+      "samples_ms": [
+        7.824800000000323,
+        7.232500000000073,
+        7.375,
+        7.216199999999844,
+        7.507099999999809
+      ],
+      "request_bytes": 211
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 250,
+      "n": 5,
+      "median_ms": 13.5649999999996,
+      "p95_ms": 15.20469999999932,
+      "samples_ms": [
+        15.20469999999932,
+        14.834399999999732,
+        13.373099999999795,
+        13.5649999999996,
+        13.186099999999897
+      ],
+      "request_bytes": 211
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 500,
+      "n": 5,
+      "median_ms": 24.19629999999961,
+      "p95_ms": 26.124799999999595,
+      "samples_ms": [
+        23.773599999999533,
+        23.956199999999626,
+        24.19629999999961,
+        24.73370000000068,
+        26.124799999999595
+      ],
+      "request_bytes": 211
+    },
+    {
+      "scenario": "supplier_batch",
+      "count": 1000,
+      "n": 5,
+      "median_ms": 45.77419999999984,
+      "p95_ms": 53.827400000000125,
+      "samples_ms": [
+        44.0609000000004,
+        45.77419999999984,
+        53.827400000000125,
+        43.6807000000008,
+        48.22370000000046
+      ],
+      "request_bytes": 211
+    }
+  ],
+  "reading_local_model": [
+    {
+      "phase": "before",
+      "scope": "local extraction model only; excludes HTTP, hosted Storage and Edge latency",
+      "files": 13,
+      "rows": 521,
+      "units": 1888,
+      "n": 5,
+      "median_ms": 3063.0896000000002,
+      "p95_ms": 3440.5941000000003,
+      "samples_ms": [
+        2985.5633000000003,
+        3063.0896000000002,
+        3044.353,
+        3440.5941000000003,
+        3101.570099999999
+      ]
+    },
+    {
+      "phase": "after",
+      "scope": "local extraction model only; excludes HTTP, hosted Storage and Edge latency",
+      "files": 13,
+      "rows": 521,
+      "units": 1888,
+      "n": 5,
+      "median_ms": 1462.637999999999,
+      "p95_ms": 1641.0335000000014,
+      "samples_ms": [
+        1585.2301000000007,
+        1419.1470999999983,
+        1641.0335000000014,
+        1462.637999999999,
+        1373.0119999999988
+      ]
+    }
+  ],
+  "pdf_supplier": [
+    {
+      "scenario": "supplier_pdf",
+      "phase": "before",
+      "count": 100,
+      "n": 5,
+      "median_ms": 392.27849999999944,
+      "p95_ms": 485.1225000000004,
+      "request_bytes": 66346,
+      "samples_ms": [
+        447.3203999999996,
+        485.1225000000004,
+        392.27849999999944,
+        231.1874000000007,
+        172.54160000000047
+      ]
+    },
+    {
+      "scenario": "supplier_pdf",
+      "phase": "after",
+      "count": 100,
+      "n": 5,
+      "median_ms": 13.075700000000325,
+      "p95_ms": 17.474500000000262,
+      "request_bytes": 211,
+      "samples_ms": [
+        14.09229999999934,
+        17.474500000000262,
+        12.572000000000116,
+        13.068000000000211,
+        13.075700000000325
+      ]
+    },
+    {
+      "scenario": "supplier_pdf",
+      "phase": "before",
+      "count": 500,
+      "n": 5,
+      "median_ms": 1829.148799999999,
+      "p95_ms": 2492.5661999999993,
+      "request_bytes": 333146,
+      "samples_ms": [
+        2492.5661999999993,
+        1558.993700000001,
+        1553.2703000000001,
+        1829.148799999999,
+        1868.3246999999974
+      ]
+    },
+    {
+      "scenario": "supplier_pdf",
+      "phase": "after",
+      "count": 500,
+      "n": 5,
+      "median_ms": 50.17710000000079,
+      "p95_ms": 55.213700000000244,
+      "request_bytes": 211,
+      "samples_ms": [
+        55.213700000000244,
+        50.17710000000079,
+        53.14229999999952,
+        44.651200000000244,
+        44.65149999999994
+      ]
+    },
+    {
+      "scenario": "supplier_pdf",
+      "phase": "before",
+      "count": 1000,
+      "n": 5,
+      "median_ms": 6738.268600000003,
+      "p95_ms": 13626.886599999998,
+      "request_bytes": 666649,
+      "samples_ms": [
+        6738.268600000003,
+        6528.697899999999,
+        5024.891799999998,
+        6882.876200000006,
+        13626.886599999998
+      ]
+    },
+    {
+      "scenario": "supplier_pdf",
+      "phase": "after",
+      "count": 1000,
+      "n": 5,
+      "median_ms": 90.03859999999986,
+      "p95_ms": 116.45560000000114,
+      "request_bytes": 211,
+      "samples_ms": [
+        90.03859999999986,
+        71.57469999999739,
+        110.72410000000673,
+        73.6027000000031,
+        116.45560000000114
+      ]
+    }
+  ],
+  "native_concurrency": [
+    {
+      "scenario": "supplier_independent_while_global_and_other_document_locked",
+      "ms": 8.730899999998655,
+      "result": "passed"
+    },
+    {
+      "scenario": "documentary_import_serialized_while_supplier_independent",
+      "result": "passed"
+    },
+    {
+      "scenario": "two_tabs_same_revision",
+      "result": "passed"
+    },
+    {
+      "scenario": "two_imports_same_documentary_lines",
+      "result": "passed"
+    },
+    {
+      "scenario": "two_independent_imports",
+      "result": "passed"
+    },
+    {
+      "scenario": "scanning_and_supplier_independent_documents",
+      "result": "passed"
+    },
+    {
+      "scenario": "functional_limit_5000_lines",
+      "n": 1,
+      "ms": 5730.2155999999995,
+      "groups": 8,
+      "result": "passed"
+    }
+  ]
+}
