@@ -1,6 +1,6 @@
-# V3.1 — Entrega local e implantação pendente
+# V3.1 — Entrega e implantação oficial
 
-**Estado em 02/12/2026: banco e Edge Function instalados no projeto oficial; publicação do frontend em andamento.** A versão final será confirmada pelo workflow Pages e pela comparação dos arquivos servidos. Nenhum benchmark de escrita foi executado em produção.
+**Estado em 02/12/2026: publicado no GitHub Pages e instalado no Supabase oficial qrcpprvxjgcnlxyushsg.** Banco, Edge Function e frontend estão implantados. Nenhum benchmark de escrita foi executado em produção.
 
 ## Diagnóstico e evidência
 Base Git atualizada por fetch: d313e5517ed69fb8358414a75abb3ed6a4d06cea, sem novos commits remotos no início desta tarefa. Árvore inicialmente limpa. A leitura local de public/pdf-import-view.js confirmou extração PDF no navegador seguida de nova extração na Edge. A confirmação SQL atualizava items a cada linha, reexecutando triggers sobre JSON crescente. O fornecedor em lote usava save_picking_versioned e transmitia a separação inteira; save_picking_impl tomava a mesma trava global usada para alocações e duplicidades. O trigger procurava itens anteriores dentro de loops e concatenava repetidamente arrays JSONB.
@@ -73,3 +73,9 @@ node scripts/benchmark-supplier-pdf-v31.mjs
 node scripts/benchmark-pdf-reading-v31.mjs
 
 Concorrência opcional requer dependências temporárias: criar tmp/v31-postgres e executar pnpm --dir tmp/v31-postgres add embedded-postgres@17.11.0-beta.19 pg@8.16.3; depois node scripts/concurrency-v31.mjs. O pacote executa somente em localhost e usa senha aleatória de teste, sem credenciais oficiais. Os dados descartáveis ficam em tmp. Nenhuma dependência de produção foi adicionada e o lockfile principal foi preservado.
+
+## Publicação verificada
+
+Frontend: commit `eb8f7a65a526d18ac2600ff527e480610e4d1247`. Workflow [Publicar GitHub Pages #26](https://github.com/almoxarifadomondragon/smart/actions/runs/46900440044): Success, 47 s. Os sete arquivos públicos modificados responderam HTTP 200 e corresponderam integralmente aos arquivos testados, normalizando somente CRLF/LF. A tela inicial oficial abriu sem erros de console e carregou `app.js?v=3.1.20261202`. Os 25 arquivos da entrega no repositório foram comparados com a cópia testada, sem divergências.
+
+A verificação de produção foi de leitura: não iniciou separações, não importou PDFs, não enviou e-mails nem executou benchmarks de escrita no projeto oficial. A validação funcional com escrita e os cenários de concorrência ocorreram em bancos descartáveis. O acompanhamento de latência sob carga real permanece operacional, sem alegação de SLA baseada em medições locais.
