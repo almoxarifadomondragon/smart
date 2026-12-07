@@ -1,0 +1,734 @@
+{
+  "environment": {
+    "engine": "PostgreSQL 17.5 on aarch64-unknown-linux-gnu, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit",
+    "node": "v24.22.3",
+    "platform": "win32",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "memory_gb": 7.740997314453125,
+    "documents": 4
+  },
+  "results": [
+    {
+      "phase": "before",
+      "scenario": "box_search",
+      "n": 10,
+      "median_ms": 1.960399999999936,
+      "p95_empirical_ms": 2.84920000000011,
+      "samples_ms": [
+        2.0067999999996573,
+        2.0574000000001433,
+        1.9140000000002146,
+        2.84920000000011,
+        1.7831999999998516,
+        1.664900000000216,
+        2.464100000000144,
+        2.265100000000075,
+        1.7238999999999578,
+        1.6681000000003223
+      ]
+    },
+    {
+      "phase": "before",
+      "scenario": "box_get",
+      "n": 10,
+      "median_ms": 0.9770000000000891,
+      "p95_empirical_ms": 1.4191999999998188,
+      "samples_ms": [
+        1.3044999999997344,
+        1.4044999999996435,
+        1.2952000000000226,
+        1.4191999999998188,
+        0.960700000000088,
+        0.8845999999998639,
+        0.8461999999999534,
+        0.9933000000000902,
+        0.8622000000000298,
+        0.8514000000000124
+      ]
+    },
+    {
+      "phase": "before",
+      "scenario": "binding",
+      "n": 10,
+      "median_ms": 1.7719499999998334,
+      "p95_empirical_ms": 2.9672999999997955,
+      "samples_ms": [
+        2.9672999999997955,
+        2.836999999999989,
+        2.2157999999999447,
+        1.6963999999998123,
+        1.6393000000002758,
+        1.8950999999997293,
+        1.8474999999998545,
+        1.6374000000000706,
+        1.6950000000001637,
+        1.6819000000000415
+      ]
+    },
+    {
+      "phase": "before",
+      "scenario": "create",
+      "n": 10,
+      "median_ms": 1.2545500000001084,
+      "p95_empirical_ms": 1.6298999999999069,
+      "samples_ms": [
+        1.4701000000000022,
+        1.6298999999999069,
+        1.245600000000195,
+        1.2010999999997694,
+        1.5176000000001295,
+        1.2635000000000218,
+        1.1096000000002277,
+        1.4632999999998901,
+        1.2451999999998407,
+        1.062199999999848
+      ]
+    },
+    {
+      "phase": "before",
+      "scenario": "confirm",
+      "n": 10,
+      "median_ms": 143.7257000000002,
+      "p95_empirical_ms": 154.82670000000053,
+      "samples_ms": [
+        145.88720000000012,
+        143.3838999999998,
+        144.39570000000003,
+        143.48100000000022,
+        141.98000000000002,
+        142.17050000000017,
+        143.97040000000015,
+        140.91589999999997,
+        154.82670000000053,
+        146.64369999999963
+      ]
+    },
+    {
+      "phase": "before",
+      "scenario": "close",
+      "n": 10,
+      "median_ms": 3.8613000000000284,
+      "p95_empirical_ms": 5.766799999999421,
+      "samples_ms": [
+        5.766799999999421,
+        3.838300000000345,
+        3.572200000000521,
+        4.0187000000005355,
+        4.431599999999889,
+        3.3653999999996813,
+        3.823699999999917,
+        5.2490999999999985,
+        3.884299999999712,
+        3.3320999999996275
+      ]
+    },
+    {
+      "phase": "before",
+      "scenario": "dashboard",
+      "n": 10,
+      "median_ms": 2.4898000000002867,
+      "p95_empirical_ms": 3.582300000000032,
+      "samples_ms": [
+        3.3166000000001077,
+        2.4589999999998327,
+        2.4979000000002998,
+        2.2226000000000568,
+        2.4393999999992957,
+        3.582300000000032,
+        2.824700000000121,
+        2.509900000000016,
+        2.4817000000002736,
+        2.3913000000002285
+      ]
+    },
+    {
+      "phase": "before",
+      "scenario": "search",
+      "n": 10,
+      "median_ms": 0.7379000000000815,
+      "p95_empirical_ms": 1.1215000000001965,
+      "samples_ms": [
+        1.0124000000005253,
+        0.7866999999996551,
+        0.7094000000006417,
+        1.1215000000001965,
+        0.7267000000001644,
+        0.7130999999999403,
+        0.720299999999952,
+        0.7344000000002779,
+        0.741399999999885,
+        0.7454999999999927
+      ]
+    },
+    {
+      "phase": "before",
+      "scenario": "pdf_import_521",
+      "n": 10,
+      "median_ms": 313.54074999999966,
+      "p95_empirical_ms": 372.7977000000001,
+      "samples_ms": [
+        325.8800000000001,
+        319.90700000000015,
+        372.7977000000001,
+        325.5743000000002,
+        356.8046999999997,
+        307.17449999999917,
+        302.4516000000003,
+        306.3239000000003,
+        296.757700000001,
+        292.936099999999
+      ]
+    },
+    {
+      "phase": "before",
+      "scenario": "supplier_500",
+      "n": 10,
+      "median_ms": 26.064249999999447,
+      "p95_empirical_ms": 27.291399999998248,
+      "samples_ms": [
+        27.22030000000086,
+        27.233799999999974,
+        27.291399999998248,
+        26.869399999999587,
+        25.313500000000204,
+        25.82680000000073,
+        25.748199999999997,
+        25.69930000000022,
+        25.87039999999979,
+        26.258099999999104
+      ]
+    },
+    {
+      "phase": "before",
+      "scenario": "invoice_500",
+      "n": 10,
+      "median_ms": 474.7753499999999,
+      "p95_empirical_ms": 492.8870000000006,
+      "samples_ms": [
+        470.6805000000004,
+        472.39470000000074,
+        474.53720000000067,
+        476.48159999999916,
+        475.0134999999991,
+        492.8870000000006,
+        479.9331999999995,
+        475.02779999999984,
+        472.53919999999925,
+        472.0012000000006
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "box_search",
+      "n": 10,
+      "median_ms": 2.909899999999652,
+      "p95_empirical_ms": 6.3871000000017375,
+      "samples_ms": [
+        2.9310999999997875,
+        3.139500000001135,
+        2.8815000000013242,
+        6.3871000000017375,
+        2.911000000000058,
+        2.8616000000001804,
+        2.8299999999999272,
+        3.385999999998603,
+        2.908799999999246,
+        2.8456999999998516
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "box_get",
+      "n": 10,
+      "median_ms": 1.8816500000002634,
+      "p95_empirical_ms": 2.913699999999153,
+      "samples_ms": [
+        2.458999999998923,
+        2.3118000000013126,
+        2.4114000000008673,
+        2.913699999999153,
+        2.0125000000007276,
+        1.7507999999997992,
+        1.5486999999993714,
+        1.6287000000011176,
+        1.5131000000001222,
+        1.49960000000101
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "binding",
+      "n": 10,
+      "median_ms": 2.277950000000601,
+      "p95_empirical_ms": 3.77809999999954,
+      "samples_ms": [
+        3.464400000000751,
+        3.5218999999997322,
+        3.77809999999954,
+        3.3761999999987893,
+        2.0815999999995256,
+        2.200300000000425,
+        2.116699999998673,
+        2.0407999999988533,
+        2.355600000000777,
+        1.947599999999511
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "create",
+      "n": 10,
+      "median_ms": 1.5570999999990818,
+      "p95_empirical_ms": 2.47229999999945,
+      "samples_ms": [
+        2.47229999999945,
+        1.9986000000008062,
+        2.164999999999054,
+        1.8778000000002066,
+        1.4877999999989697,
+        1.4760999999998603,
+        1.5006000000012136,
+        1.6068999999988591,
+        1.4755999999997584,
+        1.5072999999993044
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "confirm",
+      "n": 10,
+      "median_ms": 142.7753499999999,
+      "p95_empirical_ms": 176.08460000000014,
+      "samples_ms": [
+        176.08460000000014,
+        144.79010000000017,
+        147.6869000000006,
+        152.34019999999873,
+        141.5036999999993,
+        142.79230000000098,
+        141.45800000000054,
+        141.7054999999982,
+        141.89510000000155,
+        142.7583999999988
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "close",
+      "n": 10,
+      "median_ms": 4.887450000000172,
+      "p95_empirical_ms": 5.830399999998917,
+      "samples_ms": [
+        5.620299999998679,
+        5.6071999999985565,
+        4.714599999999336,
+        4.497100000000501,
+        5.158300000002782,
+        4.51339999999982,
+        4.479600000002392,
+        5.060300000001007,
+        5.830399999998917,
+        4.6797999999980675
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "dashboard",
+      "n": 10,
+      "median_ms": 2.34375,
+      "p95_empirical_ms": 3.232800000001589,
+      "samples_ms": [
+        2.6212999999988824,
+        2.347799999999552,
+        2.2898999999997613,
+        2.590700000000652,
+        3.232800000001589,
+        2.339700000000448,
+        2.352200000001176,
+        2.2128000000011525,
+        2.1945999999989,
+        2.2355999999999767
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "search",
+      "n": 10,
+      "median_ms": 0.7118499999996857,
+      "p95_empirical_ms": 0.7792999999983294,
+      "samples_ms": [
+        0.7485999999989872,
+        0.7377000000014959,
+        0.735899999999674,
+        0.7792999999983294,
+        0.7092999999986205,
+        0.6889000000010128,
+        0.6939999999995052,
+        0.69629999999961,
+        0.6893999999992957,
+        0.7144000000007509
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "pdf_import_521",
+      "n": 10,
+      "median_ms": 296.47089999999844,
+      "p95_empirical_ms": 304.09360000000015,
+      "samples_ms": [
+        299.1847999999991,
+        304.09360000000015,
+        299.66149999999834,
+        286.32120000000214,
+        299.42219999999725,
+        293.7569999999978,
+        290.90109999999913,
+        292.39050000000134,
+        290.883600000001,
+        304.04869999999937
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "supplier_500",
+      "n": 10,
+      "median_ms": 26.12970000000132,
+      "p95_empirical_ms": 27.40639999999985,
+      "samples_ms": [
+        25.83719999999812,
+        25.116799999999785,
+        27.40639999999985,
+        25.907599999998638,
+        25.427599999999074,
+        26.302600000002712,
+        25.95679999999993,
+        27.018400000000838,
+        27.052999999999884,
+        27.1195000000007
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "invoice_500",
+      "n": 10,
+      "median_ms": 478.51274999999987,
+      "p95_empirical_ms": 548.4830000000002,
+      "samples_ms": [
+        475.8265999999967,
+        477.7420999999995,
+        481.8624999999993,
+        468.8847999999998,
+        478.90999999999985,
+        478.1154999999999,
+        469.90049999999974,
+        479.02490000000034,
+        491.9490000000005,
+        548.4830000000002
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "cancel",
+      "n": 10,
+      "median_ms": 3.5834500000000844,
+      "p95_empirical_ms": 4.2181000000018685,
+      "samples_ms": [
+        3.566500000000815,
+        4.2181000000018685,
+        3.733700000000681,
+        3.600399999999354,
+        3.7572000000000116,
+        3.758400000002439,
+        3.2479000000021188,
+        2.8074000000015076,
+        2.6516999999985273,
+        2.589400000000751
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "adjustment",
+      "n": 10,
+      "median_ms": 3.4852499999997235,
+      "p95_empirical_ms": 4.420500000000175,
+      "samples_ms": [
+        3.9438000000009197,
+        4.199400000001333,
+        4.420500000000175,
+        4.058499999999185,
+        3.030900000001566,
+        3.6490999999987253,
+        3.3214000000007218,
+        3.1208000000005995,
+        3.1226999999998952,
+        3.320900000002439
+      ]
+    },
+    {
+      "phase": "after",
+      "scenario": "create_bind",
+      "n": 10,
+      "median_ms": 3.446750000000975,
+      "p95_empirical_ms": 4.252199999998993,
+      "samples_ms": [
+        3.5715000000018335,
+        4.252199999998993,
+        3.886099999999715,
+        3.3220000000001164,
+        3.000399999997171,
+        3.757399999998597,
+        3.22280000000319,
+        3.101599999998143,
+        3.1004999999968277,
+        3.899999999997817
+      ]
+    }
+  ],
+  "plans": {
+    "current_target": [
+      {
+        "QUERY PLAN": [
+          {
+            "Plan": {
+              "Node Type": "Bitmap Heap Scan",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "physical_box_current_links",
+              "Alias": "physical_box_current_links",
+              "Startup Cost": 4.18,
+              "Total Cost": 12.64,
+              "Plan Rows": 4,
+              "Plan Width": 16,
+              "Actual Startup Time": 0.038,
+              "Actual Total Time": 0.04,
+              "Actual Rows": 1,
+              "Actual Loops": 1,
+              "Recheck Cond": "(physical_box_id = '21e4454f-cfa5-4b93-9961-cee14e571401'::uuid)",
+              "Rows Removed by Index Recheck": 0,
+              "Exact Heap Blocks": 1,
+              "Lossy Heap Blocks": 0,
+              "Shared Hit Blocks": 2,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Bitmap Index Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Index Name": "physical_box_current_target_idx",
+                  "Startup Cost": 0,
+                  "Total Cost": 4.18,
+                  "Plan Rows": 4,
+                  "Plan Width": 0,
+                  "Actual Startup Time": 0.028,
+                  "Actual Total Time": 0.028,
+                  "Actual Rows": 1,
+                  "Actual Loops": 1,
+                  "Index Cond": "(physical_box_id = '21e4454f-cfa5-4b93-9961-cee14e571401'::uuid)",
+                  "Shared Hit Blocks": 1,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.448,
+            "Triggers": [],
+            "Execution Time": 0.103
+          }
+        ]
+      }
+    ],
+    "current_volume": [
+      {
+        "QUERY PLAN": [
+          {
+            "Plan": {
+              "Node Type": "Index Scan",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "physical_box_current_links_pkey",
+              "Relation Name": "physical_box_current_links",
+              "Alias": "physical_box_current_links",
+              "Startup Cost": 0.15,
+              "Total Cost": 8.17,
+              "Plan Rows": 1,
+              "Plan Width": 16,
+              "Actual Startup Time": 0.009,
+              "Actual Total Time": 0.013,
+              "Actual Rows": 1,
+              "Actual Loops": 1,
+              "Index Cond": "((document_id = 'd67ffabc-d188-4f79-abc0-65ca5ffc2e3f'::uuid) AND (volume_id = '4808671a-5987-4fcb-8b01-73ed88eff4db'::uuid))",
+              "Rows Removed by Index Recheck": 0,
+              "Shared Hit Blocks": 3,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning": {
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.056,
+            "Triggers": [],
+            "Execution Time": 0.026
+          }
+        ]
+      }
+    ],
+    "history": [
+      {
+        "QUERY PLAN": [
+          {
+            "Plan": {
+              "Node Type": "Sort",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 9.51,
+              "Total Cost": 9.52,
+              "Plan Rows": 2,
+              "Plan Width": 56,
+              "Actual Startup Time": 0.021,
+              "Actual Total Time": 0.022,
+              "Actual Rows": 0,
+              "Actual Loops": 1,
+              "Sort Key": [
+                "created_at",
+                "id"
+              ],
+              "Sort Method": "quicksort",
+              "Sort Space Used": 17,
+              "Sort Space Type": "Memory",
+              "Shared Hit Blocks": 4,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Plans": [
+                {
+                  "Node Type": "Bitmap Heap Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "physical_box_link_adjustments",
+                  "Alias": "physical_box_link_adjustments",
+                  "Startup Cost": 4.16,
+                  "Total Cost": 9.5,
+                  "Plan Rows": 2,
+                  "Plan Width": 56,
+                  "Actual Startup Time": 0.015,
+                  "Actual Total Time": 0.016,
+                  "Actual Rows": 0,
+                  "Actual Loops": 1,
+                  "Recheck Cond": "(document_id = 'd67ffabc-d188-4f79-abc0-65ca5ffc2e3f'::uuid)",
+                  "Rows Removed by Index Recheck": 0,
+                  "Exact Heap Blocks": 3,
+                  "Lossy Heap Blocks": 0,
+                  "Shared Hit Blocks": 4,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Bitmap Index Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Index Name": "physical_box_adjustment_history_idx",
+                      "Startup Cost": 0,
+                      "Total Cost": 4.16,
+                      "Plan Rows": 2,
+                      "Plan Width": 0,
+                      "Actual Startup Time": 0.006,
+                      "Actual Total Time": 0.007,
+                      "Actual Rows": 12,
+                      "Actual Loops": 1,
+                      "Index Cond": "(document_id = 'd67ffabc-d188-4f79-abc0-65ca5ffc2e3f'::uuid)",
+                      "Shared Hit Blocks": 1,
+                      "Shared Read Blocks": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Dirtied Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0
+                    }
+                  ]
+                }
+              ]
+            },
+            "Planning": {
+              "Shared Hit Blocks": 0,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.058,
+            "Triggers": [],
+            "Execution Time": 0.035
+          }
+        ]
+      }
+    ]
+  }
+}

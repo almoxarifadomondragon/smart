@@ -1,0 +1,33 @@
+{
+  "format": "Corpo JSON nomeado da requisição HTTP, UTF-8; sem headers",
+  "typical": {
+    "cancel": {
+      "bytes": 184,
+      "items_resent": 0
+    },
+    "adjust": {
+      "bytes": 411,
+      "items_resent": 0
+    },
+    "create_bind": {
+      "bytes": 316,
+      "items_resent": 0
+    },
+    "finalize": {
+      "bytes": 235,
+      "items_resent": 0
+    },
+    "get_box": {
+      "bytes": 47,
+      "items_resent": 0
+    },
+    "dashboard": {
+      "bytes": 2,
+      "items_resent": 0
+    }
+  },
+  "maximum_text": {
+    "cancel": 5161,
+    "adjust": 5372
+  }
+}
