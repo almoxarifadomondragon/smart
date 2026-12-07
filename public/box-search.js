@@ -2,7 +2,7 @@ import {formatQty, totalQty} from './domain.js';
 import {PAGE_SIZE, saoPauloDate, searchParameters} from './history.js';
 import {demoPhysicalContents, deliveryEmailLabel} from './warehouse.js';
 
-const statuses = {available:'Disponível',in_use:'Em utilização',closed:'Fechada / Entregue'};
+const statuses = {available:'Disponível',in_use:'Em utilização',closed:'Fechada / Entregue',cancelled:'Cancelada',all:'Todas (incluindo canceladas)',active:'Ativas',empty:'Sem materiais'};
 const order = {in_use:1,available:2,closed:3};
 const empty = () => ({code:'',name:'',project:'',station:'',bma:'',number:'',status:'',closer:'',period:'all',dateType:'created',from:'',to:''});
 const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,10 +21,12 @@ export function searchDemoBoxes(boxes,docs,p){
  for(const box of boxes){
   const delivery=box.delivery;
   const date=p.p_date_type==='closed'?delivery?.closed_at:box.created_at;
-  if(!contains(box.code,p.p_code)||!contains(box.name,p.p_name)||!contains(delivery?.closed_by_name,p.p_closed_by)
-   ||(p.p_project&&p.p_project!==box.project)||(p.p_station&&p.p_station!==box.station)||(p.p_status&&p.p_status!==box.status)
+  if((!p.p_status&&box.status==='cancelled')||!contains(box.code,p.p_code)||!contains(box.name,p.p_name)||!contains(delivery?.closed_by_name,p.p_closed_by)
+   ||(p.p_project&&p.p_project!==box.project)||(p.p_station&&p.p_station!==box.station)
+   ||(p.p_status&&p.p_status!=='all'&&(p.p_status==='active'||p.p_status==='empty'?!['available','in_use'].includes(box.status):p.p_status!==box.status))
    ||(p.p_from&&(!date||saoPauloDate(date)<p.p_from))||(p.p_to&&(!date||saoPauloDate(date)>p.p_to)))continue;
   const {documents,items}=demoPhysicalContents(box,docs);
+  if(p.p_status==='empty'&&items.length)continue;
   if((p.p_document_number||p.p_bma)&&!documents.some(doc=>
    (!p.p_document_number||String(doc.number)===p.p_document_number)
    &&(!p.p_bma||items.some(item=>item.document_id===doc.id&&item.code.toUpperCase()===p.p_bma))))continue;

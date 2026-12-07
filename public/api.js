@@ -34,7 +34,17 @@ export const getBoxDelivery = id => request('/rest/v1/rpc/get_box_delivery','POS
 export const closePhysicalBox = (id,review,reason,observations,options) => request('/rest/v1/rpc/close_physical_box','POST',{p_id:id,p_expected:review.fingerprint,p_reason:reason,p_observations:observations,...(options?{p_options:options}:{})});
 export const sendBoxDelivery = (id,resend) => request('/functions/v1/send-box-delivery','POST',{id,...resend});
 export const reconcileBoxDelivery = (id,sent,note) => request('/rest/v1/rpc/reconcile_box_delivery_email','POST',{p_id:id,p_sent:sent,p_note:note});
-export const finalizeDocument = (id,approval) => request('/rest/v1/rpc/finalize_picking','POST',{p_id:id,p_additional:approval.additional,p_exception_reason:approval.reason,p_expected:approval.fingerprint,p_material_eletrico:approval.material_eletrico===true});
+export const finalizeDocument = async (id,approval) => {
+ return request('/rest/v1/rpc/finalize_picking_v33','POST',{p_id:id,p_revision:approval.documentRevision,p_unbound_ack:approval.unboundAcknowledged===true,p_additional:approval.additional,p_exception_reason:approval.reason,p_expected:approval.fingerprint,p_material_eletrico:approval.material_eletrico===true});
+};
+export const cancelPhysicalBox = parameters => request('/rest/v1/rpc/cancel_physical_box','POST',parameters);
+export const getPhysicalOperation = id => request('/rest/v1/rpc/get_physical_box_operation','POST',{p_operation_id:id});
+export const getPhysicalLinks = id => request('/rest/v1/rpc/get_physical_box_links','POST',{p_document_id:id});
+export const getPhysicalAdjustments = id => request('/rest/v1/rpc/get_physical_box_adjustment_history','POST',{p_document_id:id});
+export const previewPhysicalAdjustment = parameters => request('/rest/v1/rpc/preview_physical_box_adjustment','POST',parameters);
+export const adjustPhysicalLink = parameters => request('/rest/v1/rpc/adjust_confirmed_physical_box_link','POST',parameters);
+export const findSimilarPhysicalBoxes = (project,station,name) => request('/rest/v1/rpc/find_similar_physical_boxes','POST',{p_project:project,p_station:station,p_name:name});
+export const createAndBindPhysicalBox = parameters => request('/rest/v1/rpc/create_and_bind_physical_box','POST',parameters);
 export const sendManifest = id => request('/functions/v1/send-manifest','POST',{id});
 export const verifyGmail = () => request('/functions/v1/send-manifest','POST',{action:'verify'});
 export const getRecipients = () => request('/rest/v1/notification_recipients?select=role,email&order=role,email');

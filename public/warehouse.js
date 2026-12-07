@@ -2,7 +2,7 @@ import {formatQty,normalizeDestinationCode,pad,totalQty} from './domain.js';
 import {physicalBoxLink} from './labels.js';
 
 const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export const physicalStatus = status => ({available:'Disponível',in_use:'Em utilização',closed:'Fechada'}[status]||'Indisponível');
+export const physicalStatus = status => ({available:'Disponível',in_use:'Em utilização',closed:'Fechada',cancelled:'Cancelada'}[status]||'Indisponível');
 export const volumeName = box => box ? [box.name,box.physical_box_code].filter(Boolean).join(' · ') : 'Sem caixa';
 export function validateInvoice(raw,required=false){
  const value=String(raw??'').trim();
@@ -27,6 +27,7 @@ export function assertPhysicalDestination(box,doc){
     normalizeDestinationCode(box.station)!==normalizeDestinationCode(doc.station))
   throw new Error('Esta caixa pertence ao projeto '+box.project+', estação '+box.station+
    '. A separação atual pertence ao projeto '+(doc.project||'não definido')+', estação '+(doc.station||'não definida')+'. Selecione outra caixa.');
+ if(box.status==='cancelled')throw new Error('Esta identificação de caixa física foi cancelada e não pode ser utilizada.');
  if(box.status==='closed')throw new Error('Esta caixa física está fechada. Selecione outra caixa.');
 }
 export function bindVolume(doc,volumeId,physical){
@@ -71,9 +72,9 @@ export function physicalContentsView(result,{compact=false,receipt=false}={}){
  const date=value=>{const d=new Date(value);return value&&!Number.isNaN(+d)?d.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'}):'—';};
  return '<section class="card physical-contents"><div class="card-head"><div><h2>'+esc(box.code)+' · '+esc(box.name)+'</h2>'+
   '<p>Projeto '+esc(box.project)+' · Estação '+esc(box.station)+' · '+physicalStatus(box.status)+'</p></div>'+
-  (compact?'':'<div class="actions"><button data-action="physical-label">Gerar etiqueta permanente</button>'+
-  (box.can_close?'<button data-action="physical-close">Fechar caixa</button>':'')+'</div>')+'</div><div class="card-body">'+
-  '<p><strong>'+documents.length+'</strong> romaneio(s) · <strong>'+items.length+'</strong> registro(s) BMA/BPZ · <strong>'+formatQty(total_units)+'</strong> unidades registradas</p>'+
+  (compact?'':'<div class="actions">'+(box.status==='cancelled'?'':'<button data-action="physical-label">Gerar etiqueta permanente</button>')+''+
+  (box.can_close?'<button data-action="physical-close">Fechar caixa</button>':'')+(box.can_cancel?'<button data-action="physical-cancel">Cancelar caixa física</button>':'')+'</div>')+'</div><div class="card-body">'+
+  (box.status==='cancelled'?'<p class="notice">Caixa cancelada — '+esc(box.cancellation_reason)+' · '+esc(date(box.cancelled_at))+' · '+esc(box.cancelled_by_name||box.cancelled_by)+'. Retire ou inutilize a etiqueta física. Histórico preservado.</p>':'')+'<p><strong>'+documents.length+'</strong> romaneio(s) · <strong>'+items.length+'</strong> registro(s) BMA/BPZ · <strong>'+formatQty(total_units)+'</strong> unidades registradas</p>'+
   (receipt?'':'<p class="notice">Histórico de materiais registrados e associados à caixa. Estas quantidades não representam o saldo físico atual.</p>')+
   '<div class="actions">'+documents.map(d=>'<span>'+ (compact?'#'+pad(d.number):open(d.id,d.number))+' · '+status(d.status)+'</span>').join('')+'</div>'+
   '<div class="table-wrap"><table><thead><tr><th>Código BMA/BPZ</th><th>Qtd.</th><th>Nota Fiscal</th><th>Pedido</th><th>Item do pedido</th><th>Romaneio</th><th>Data/hora da separação</th><th>Almoxarife</th></tr></thead><tbody>'+
