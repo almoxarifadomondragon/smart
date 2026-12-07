@@ -25,7 +25,7 @@ test('PostgreSQL: Elétrica opcional, snapshot imutável, CC, compatibilidade e 
  const finalize=(doc,snapshot,flag)=>rpc('finalize_picking',[doc.id,'[]',null,snapshot.fingerprint,flag],['uuid','jsonb','text','text','boolean']);
  const draft=async()=>{
  await actor(operator);let d=await rpc('create_picking',['26005','31050'],['text','text']);
- const physical=await rpc('create_physical_box',[d.id,randomUUID(),'Caixa teste'],['uuid','uuid','text']);
+ const physical=await rpc('create_physical_box',[d.id,randomUUID(),'Caixa teste '+d.number],['uuid','uuid','text']);
  d.boxes=d.boxes.map(b=>({...b,physical_box_id:physical.id}));
  const items=[{id:randomUUID(),code:'BMA0000001',project:'26005',station:'31050',qty:1,box:d.boxes[0].id}];
  const duplicate=await rpc('preview_item_duplicates',[d.id,JSON.stringify(items[0])],['uuid','jsonb']);if(duplicate.total)items[0].duplicate_ack={fingerprint:duplicate.fingerprint,reason:'Operação independente no teste de Elétrica'};
