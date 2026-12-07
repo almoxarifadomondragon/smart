@@ -4,7 +4,7 @@ Data: 07/12/2026. Destinos exclusivos: `almoxarifadomondragon/smart` e Supabase 
 
 ## Situação da entrega
 
-Implementação em branch local `feat/v33-safe-physical-management`, baseada em `be139bc1b28db8f05cc182423e0ec4f8bfa648b2` (V3.2 oficial). Backend instalado e verificado; publicação da interface em andamento. A exceção de desempenho descrita em `V33_PERFORMANCE.md` foi aprovada explicitamente pelo usuário em 07/12/2026; implantação autorizada em andamento.
+Implementação em branch local `feat/v33-safe-physical-management`, baseada em `be139bc1b28db8f05cc182423e0ec4f8bfa648b2` (V3.2 oficial). Backend e interface publicados; declaração obrigatória ativa no servidor. A exceção de desempenho descrita em `V33_PERFORMANCE.md` foi aprovada explicitamente pelo usuário em 07/12/2026; implantação autorizada e concluída.
 
 Nenhuma separação, caixa, entrega ou alocação oficial foi alterada pelo agente. O caso #000095 e as caixas CX-000013/CX-000014 não foram regularizados ou cancelados automaticamente. Nenhum e-mail real foi enviado.
 
@@ -93,7 +93,7 @@ O cadastro permite escolher caixa semelhante existente, justificar outra caixa o
 
 Na revisão do romaneio, volumes com materiais sem caixa física são destacados com nomes, registros e unidades. É possível vincular ou declarar explicitamente a operação sem vínculo. Alterar a revisão invalida a aprovação. O backend impede que o frontend antigo contorne a declaração após a ativação.
 
-O comprovante complementar é consultável, imprimível e baixável em PDF, com identidade única, materiais, quantidades, origem/destino, motivo, administrador e conferência física. Seu PDF foi renderizado e inspecionado localmente. O envio opcional desse novo comprovante por e-mail não foi ativado; os envios existentes permanecem intactos.
+O comprovante complementar é consultável, imprimível e baixável em PDF, com identidade única, materiais, quantidades, origem/destino, motivo, administrador e conferência física. Seu PDF foi renderizado e inspecionado localmente. O envio opcional desse novo comprovante por e-mail não foi implementado nesta entrega; consulta, impressão e download em PDF estão disponíveis, e os envios de romaneios/entregas existentes permanecem intactos.
 
 ## Validação e evidências
 
@@ -109,13 +109,13 @@ O comprovante complementar é consultável, imprimível e baixável em PDF, com 
 
 Inventário, backup, logs, identificadores operacionais e evidências privadas estão em `tmp/`, ignorado pelo Git. Não publicar esses arquivos. Os benchmarks versionados usam somente dados sintéticos.
 
-## Pendências para publicação
+## Publicação e homologação operacional
 
 1. Aprovação específica recebida para o custo adicional de 0,3–1,1 ms em cinco fluxos, documentado em `V33_PERFORMANCE.md`.
-2. Publicar backend e frontend de forma coordenada, validar arquivos servidos e ativar a declaração somente depois de conferir a versão do frontend. Acesso de edição no GitHub e acesso SQL no Supabase oficiais foram reconfirmados após renovação do login.
+2. Backend instalado, interface V3.3 publicada e declaração ativada após conferir o Pages. Commit da interface: `83dab3f96ab0f68e98d6ad0c731d770a24420b47`. [Workflow #30](https://github.com/almoxarifadomondragon/smart/actions/runs/47903596391): Success, 32 segundos, execução manual na main.
 3. Homologação operacional do caso #000095 pelo responsável, após conferência física. CX-000012 permanece incompatível (estação 31400); CX-000013 e CX-000014 pertencem a 26011/31300. Não escolher ou cancelar caixas automaticamente.
 
-Os passos de instalação, ativação e rollback estão em `V33_OPERATIONS.md`. Verificação pós-migração: 92 definições instaladas coincidem com o código testado; todas as linhas das 16 tabelas originais permanecem idênticas, incluindo 94 romaneios confirmados. Estado inicial: zero cancelamentos de caixas e zero regularizações. A exigência da declaração será ativada após validar o Pages.
+Os passos de instalação, ativação e rollback estão em `V33_OPERATIONS.md`. Verificação pós-migração: 92 definições instaladas coincidem com o código testado; todas as linhas das 16 tabelas originais permanecem idênticas, incluindo 94 romaneios confirmados. Estado inicial: zero cancelamentos de caixas e zero regularizações. Estado final verificado por consulta independente: `enforce_unbound=true`; confirmação autenticada permitida e anônima negada. Zero cancelamentos de caixas e zero regularizações foram executados pelo agente.
 
 ## Arquivos da entrega
 
@@ -127,3 +127,11 @@ Os passos de instalação, ativação e rollback estão em `V33_OPERATIONS.md`. 
 - `V33_SPEC.md`, `V33_DELIVERY.md`, `V33_OPERATIONS.md`, `V33_PERFORMANCE.md`, `V33_BENCHMARKS.json`, `V33_PAYLOADS.json`.
 
 Documentação técnica consultada: [funções de banco](https://supabase.com/docs/guides/database/functions), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security) e [changelog Supabase](https://supabase.com/changelog). Nenhuma atualização de SDK ou mudança de autenticação foi necessária.
+
+## Verificação da versão servida
+
+[Pages oficial](https://almoxarifadomondragon.github.io/smart/): inventário ao vivo confirmou `app.js`, `api.js`, `administration.js` e `warehouse.js` com `v=3.3.20261207`, e a demonstração exibiu o rodapé V3.3 sem erros de console. A verificação foi realizada no navegador, pois o resolvedor DNS da linha de comando não conseguiu resolver o domínio; não se afirma comparação byte a byte dos arquivos HTTP servidos. Os 26 arquivos do repositório remoto foram comparados ao conteúdo local, com igualdade após normalizar CRLF/LF. O workflow executou a validação de compatibilidade antes de publicar.
+
+A consulta final confirmou #000095 ainda `confirmed`, 26011/31300, um item/uma unidade e zero vínculos físicos vigentes. A escolha de CX-000013 ou CX-000014 exige conferência física; CX-000012 segue incompatível.
+
+Pendência opcional: envio por e-mail do comprovante complementar. Pendência operacional: homologar o caso real e decidir eventual cancelamento da caixa excedente. Não houve envio de e-mail real durante os testes.
